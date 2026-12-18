@@ -7,9 +7,9 @@ AS
 		Q.Text AS QuestionText, 
 		Q.Mark AS QuestionMark, 
 		Q.Type AS QuestionType, 
-		CH.ChoiceNumber, 
-		CH.Text AS ChoiceText,
-		CH.IsCorrect
+		STRING_AGG(CAST(CH.ChoiceNumber AS VARCHAR(10)) + ' -  ' + CH.Text, 
+		           CHAR(13) + CHAR(10))
+		    WITHIN GROUP (ORDER BY CH.ChoiceNumber) AS Choices
 	FROM Includes I
 	JOIN Question Q 
 		ON I.QuestionID = Q.QuestionID
@@ -17,7 +17,8 @@ AS
 		ON Q.QuestionID = CH.QuestionID
 
 	WHERE I.ExamID = @examID
-	ORDER BY Q.QuestionID, CH.ChoiceNumber;
+	GROUP BY Q.QuestionID, Q.Text, Q.Mark, Q.Type
+	ORDER BY Q.QuestionID;
 GO
 
 

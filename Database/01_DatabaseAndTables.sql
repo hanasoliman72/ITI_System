@@ -50,9 +50,9 @@ CREATE TABLE Instructor (
 	Email VARCHAR(100) NOT NULL,
 	HashPassword VARCHAR(255) NOT NULL,
 	Phone VARCHAR(20),
-	Degree VARCHAR(50),
-	Gender VARCHAR(10),
-	Salary DECIMAL(10,2),
+	Degree VARCHAR(50), 
+	Gender VARCHAR(10) NOT NULL,
+	Salary DECIMAL(10,2) NOT NULL,
 	HireDate DATE,
 
 	CONSTRAINT PK_Instructor PRIMARY KEY(InstructorID),
@@ -61,7 +61,8 @@ CREATE TABLE Instructor (
 		ON DELETE NO ACTION ON UPDATE NO ACTION,
 	CONSTRAINT UQ_Instructor_Email UNIQUE(Email),
 	CONSTRAINT CK_Instructor_Gender CHECK (Gender IN ('Male','Female')),
-	CONSTRAINT CK_Instructor_Salary CHECK (Salary >= 0)
+	CONSTRAINT CK_Instructor_Salary CHECK (Salary >= 0),
+	CONSTRAINT CK_Instructor_HireDate CHECK (HireDate <= CAST(GETDATE() AS DATE))
 );
 GO
 
@@ -76,7 +77,7 @@ CREATE TABLE Student (
 	HashPassword VARCHAR(255) NOT NULL,
 	Phone VARCHAR(20),
 	Address VARCHAR(200),
-	Gender VARCHAR(10),
+	Gender VARCHAR(10) NOT NULL,
 	BirthDate DATE,
 
 	CONSTRAINT PK_Student PRIMARY KEY(StudentID),
@@ -84,7 +85,8 @@ CREATE TABLE Student (
 		REFERENCES Department_Branch(DeptID,BranchID)
 		ON DELETE NO ACTION ON UPDATE NO ACTION,
 	CONSTRAINT UQ_Student_Email UNIQUE(Email),
-	CONSTRAINT CK_Student_Gender CHECK (Gender IN ('Male','Female'))
+	CONSTRAINT CK_Student_Gender CHECK (Gender IN ('Male','Female')),
+	CONSTRAINT CK_Student_BirthDate CHECK (BirthDate <= CAST(GETDATE() AS DATE))
 );
 GO
 
@@ -144,7 +146,7 @@ CREATE TABLE Enrollment (
 		ON DELETE CASCADE ON UPDATE NO ACTION,
 	CONSTRAINT FK_Enrollment_Course FOREIGN KEY(CourseID) REFERENCES Course(CourseID)
 		ON DELETE NO ACTION ON UPDATE NO ACTION,
-	CONSTRAINT CK_Enrollment_Grade CHECK (Grade >= 0)
+	CONSTRAINT CK_Enrollment_Grade CHECK (Grade >= 0) -- grade < maxDegree
 );
 GO
 
