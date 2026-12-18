@@ -6,7 +6,6 @@ AS
 	SELECT Q.QuestionID, 
 		Q.Text AS QuestionText, 
 		Q.Mark AS QuestionMark, 
-		Q.Type AS QuestionType, 
 		STRING_AGG(CAST(CH.ChoiceNumber AS VARCHAR(10)) + ' -  ' + CH.Text, 
 		           CHAR(13) + CHAR(10))
 		    WITHIN GROUP (ORDER BY CH.ChoiceNumber) AS Choices
@@ -17,7 +16,7 @@ AS
 		ON Q.QuestionID = CH.QuestionID
 
 	WHERE I.ExamID = @examID
-	GROUP BY Q.QuestionID, Q.Text, Q.Mark, Q.Type
+	GROUP BY Q.QuestionID, Q.Text, Q.Mark
 	ORDER BY Q.QuestionID;
 GO
 
