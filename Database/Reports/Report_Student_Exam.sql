@@ -3,7 +3,10 @@
 CREATE OR ALTER PROCEDURE Report_Student_Exam @examID INT, @studentID INT
 WITH ENCRYPTION
 AS
-	SELECT Q.QuestionID, 
+	SELECT
+		S.StudentID,
+        CONCAT(S.Fname, ' ', S.Lname) AS StudentFullName,
+		Q.QuestionID, 
 		Q.Text AS QuestionText, 
 		Q.Mark AS QuestionMark, 
 		Q.Type AS QuestionType, 
@@ -13,6 +16,10 @@ AS
 		A.IsCorrect,
 		A.Mark AS MarkEarned
 	FROM Includes I
+
+	JOIN Student S
+		on S.StudentID = @studentID
+
 	JOIN Question Q 
 		ON I.QuestionID = Q.QuestionID -- Retrieves the questions belonging to the exam
 
