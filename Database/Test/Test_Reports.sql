@@ -15,3 +15,13 @@ EXEC Report_Course_Topics
 
 SELECT * FROM Topic
 WHERE CourseID = 2;
+
+EXEC Report_StudentsByDept
+	@DeptID = 1;
+
+EXEC Report_StudentGrades
+	@StudentID = 1;
+
+EXEC Report_Student_Exam
+	@examID = 1,
+	@studentID = 1;

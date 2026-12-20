@@ -11,7 +11,7 @@
       <am:Name>MSRB</am:Name>
       <am:Version>15.1.30001.02</am:Version>
     </am:UpdatedBy>
-    <am:LastModifiedTimestamp>2026-12-20T11:33:07.7582455Z</am:LastModifiedTimestamp>
+    <am:LastModifiedTimestamp>2026-12-20T14:38:36.3434341Z</am:LastModifiedTimestamp>
   </am:AuthoringMetadata>
   <df:DefaultFontFamily>Segoe UI</df:DefaultFontFamily>
   <AutoRefresh>0</AutoRefresh>
@@ -42,9 +42,17 @@
         <CommandText>Report_Student_Exam</CommandText>
       </Query>
       <Fields>
+        <Field Name="StudentID">
+          <rd:TypeName>System.Int32</rd:TypeName>
+          <DataField>StudentID</DataField>
+        </Field>
         <Field Name="QuestionID">
           <rd:TypeName>System.Int32</rd:TypeName>
           <DataField>QuestionID</DataField>
+        </Field>
+        <Field Name="StudentFullName">
+          <rd:TypeName>System.String</rd:TypeName>
+          <DataField>StudentFullName</DataField>
         </Field>
         <Field Name="QuestionText">
           <rd:TypeName>System.String</rd:TypeName>
@@ -94,7 +102,7 @@
               <Paragraph>
                 <TextRuns>
                   <TextRun>
-                    <Value>Exam Result</Value>
+                    <Value>="Student: " &amp; First(Fields!StudentFullName.Value, "StudentExamDataset") &amp; "     ID: " &amp; First(Fields!StudentID.Value, "StudentExamDataset")</Value>
                     <Style>
                       <FontStyle>Normal</FontStyle>
                       <FontFamily>Arial</FontFamily>
@@ -177,7 +185,7 @@
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>="Student answer: " &amp; IIf(IsNothing(Fields!StudentChoiceNumber.Value), "Not answered", Fields!StudentChoiceNumber.Value &amp; " - " &amp; Fields!StudentAnswer.Value)</Value>
+                                  <Value>="Student answer: " &amp; IIf(IsNothing(Fields!StudentChoiceNumber.Value), "Not answered", Fields!StudentAnswer.Value)</Value>
                                   <Style>
                                     <FontFamily>Arial</FontFamily>
                                     <TextDecoration>=IIf(Fields!IsCorrect.Value = True, "Green", "Red")</TextDecoration>
@@ -253,6 +261,8 @@
                                   <Value>="Mark: " &amp; IIf(IsNothing(Fields!MarkEarned.Value), 0, Fields!MarkEarned.Value) &amp; " / " &amp; Fields!QuestionMark.Value</Value>
                                   <Style>
                                     <FontFamily>Arial</FontFamily>
+                                    <FontWeight>Bold</FontWeight>
+                                    <Color>Brown</Color>
                                   </Style>
                                 </TextRun>
                               </TextRuns>
@@ -293,7 +303,7 @@
                 </TablixMember>
               </TablixMembers>
             </TablixRowHierarchy>
-            <Top>0.71333in</Top>
+            <Top>1.23611in</Top>
             <Left>0.655in</Left>
             <Height>1in</Height>
             <Width>5.345in</Width>
@@ -304,6 +314,39 @@
               </Border>
             </Style>
           </Tablix>
+          <Textbox Name="Textbox1">
+            <rd:DefaultName>Textbox1</rd:DefaultName>
+            <CanGrow>true</CanGrow>
+            <KeepTogether>true</KeepTogether>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>="Total: " &amp; Format(Sum(Fields!MarkEarned.Value, "StudentExamDataset"), "0.##") &amp; " / " &amp; Format(Sum(Fields!QuestionMark.Value, "StudentExamDataset"), "0.##")</Value>
+                    <Style>
+                      <FontSize>18pt</FontSize>
+                      <FontWeight>Bold</FontWeight>
+                      <Color>Brown</Color>
+                    </Style>
+                  </TextRun>
+                </TextRuns>
+                <Style />
+              </Paragraph>
+            </Paragraphs>
+            <Top>0.68833in</Top>
+            <Height>0.325in</Height>
+            <Width>2.70833in</Width>
+            <ZIndex>2</ZIndex>
+            <Style>
+              <Border>
+                <Style>None</Style>
+              </Border>
+              <PaddingLeft>2pt</PaddingLeft>
+              <PaddingRight>2pt</PaddingRight>
+              <PaddingTop>2pt</PaddingTop>
+              <PaddingBottom>2pt</PaddingBottom>
+            </Style>
+          </Textbox>
         </ReportItems>
         <Height>2.25in</Height>
         <Style>
