@@ -11,17 +11,16 @@
       <am:Name>MSRB</am:Name>
       <am:Version>15.1.30001.02</am:Version>
     </am:UpdatedBy>
-    <am:LastModifiedTimestamp>2026-12-19T18:22:28.0722355Z</am:LastModifiedTimestamp>
+    <am:LastModifiedTimestamp>2026-12-20T13:16:50.9387171Z</am:LastModifiedTimestamp>
   </am:AuthoringMetadata>
   <df:DefaultFontFamily>Segoe UI</df:DefaultFontFamily>
   <AutoRefresh>0</AutoRefresh>
   <DataSources>
     <DataSource Name="report3">
-      <rd:SecurityType>Integrated</rd:SecurityType>
+      <rd:SecurityType>DataBase</rd:SecurityType>
       <ConnectionProperties>
         <DataProvider>SQL</DataProvider>
-        <ConnectString>Data Source=.;Initial Catalog=ITI_SYSTEM</ConnectString>
-        <IntegratedSecurity>true</IntegratedSecurity>
+        <ConnectString>Data Source=db89261.public.databaseasp.net;Initial Catalog=db89261;MultipleActiveResultSets=True;Encrypt=True;TrustServerCertificate=True</ConnectString>
       </ConnectionProperties>
       <rd:DataSourceID>37a3cddd-ea67-48bb-acfb-573da00abb56</rd:DataSourceID>
     </DataSource>
@@ -64,7 +63,7 @@ GROUP BY c.CourseID, c.Name</CommandText>
             <TablixBody>
               <TablixColumns>
                 <TablixColumn>
-                  <Width>1in</Width>
+                  <Width>1.775in</Width>
                 </TablixColumn>
               </TablixColumns>
               <TablixRows>
@@ -90,7 +89,7 @@ GROUP BY c.CourseID, c.Name</CommandText>
                                 </TextRun>
                               </TextRuns>
                               <Style>
-                                <TextAlign>Right</TextAlign>
+                                <TextAlign>Center</TextAlign>
                               </Style>
                             </Paragraph>
                           </Paragraphs>
@@ -134,7 +133,9 @@ GROUP BY c.CourseID, c.Name</CommandText>
                                   </Style>
                                 </TextRun>
                               </TextRuns>
-                              <Style />
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
                             </Paragraph>
                           </Paragraphs>
                           <Style>
@@ -182,7 +183,7 @@ GROUP BY c.CourseID, c.Name</CommandText>
                               </TextRun>
                             </TextRuns>
                             <Style>
-                              <TextAlign>Right</TextAlign>
+                              <TextAlign>Left</TextAlign>
                             </Style>
                           </Paragraph>
                         </Paragraphs>
@@ -237,7 +238,9 @@ GROUP BY c.CourseID, c.Name</CommandText>
                                 </Style>
                               </TextRun>
                             </TextRuns>
-                            <Style />
+                            <Style>
+                              <TextAlign>Left</TextAlign>
+                            </Style>
                           </Paragraph>
                         </Paragraphs>
                         <Style>
@@ -268,7 +271,7 @@ GROUP BY c.CourseID, c.Name</CommandText>
             <Top>0.56944in</Top>
             <Left>0.35833in</Left>
             <Height>0.5in</Height>
-            <Width>2in</Width>
+            <Width>2.775in</Width>
             <Style>
               <Border>
                 <Style>None</Style>
@@ -288,9 +291,10 @@ GROUP BY c.CourseID, c.Name</CommandText>
                     <Style>
                       <FontStyle>Normal</FontStyle>
                       <FontFamily>Courier New</FontFamily>
-                      <FontWeight>Normal</FontWeight>
+                      <FontSize>20pt</FontSize>
+                      <FontWeight>Bold</FontWeight>
                       <TextDecoration>None</TextDecoration>
-                      <Color>#000000</Color>
+                      <Color>Indigo</Color>
                     </Style>
                   </TextRun>
                   <TextRun>
@@ -298,10 +302,10 @@ GROUP BY c.CourseID, c.Name</CommandText>
                     <Style>
                       <FontStyle>Normal</FontStyle>
                       <FontFamily>Times New Roman</FontFamily>
-                      <FontSize>12pt</FontSize>
-                      <FontWeight>Normal</FontWeight>
+                      <FontSize>20pt</FontSize>
+                      <FontWeight>Bold</FontWeight>
                       <TextDecoration>None</TextDecoration>
-                      <Color>#000000</Color>
+                      <Color>Indigo</Color>
                     </Style>
                   </TextRun>
                 </TextRuns>
