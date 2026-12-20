@@ -11,17 +11,16 @@
       <am:Name>MSRB</am:Name>
       <am:Version>15.1.30001.02</am:Version>
     </am:UpdatedBy>
-    <am:LastModifiedTimestamp>2026-12-18T19:41:25.5084367Z</am:LastModifiedTimestamp>
+    <am:LastModifiedTimestamp>2026-12-20T11:33:07.7582455Z</am:LastModifiedTimestamp>
   </am:AuthoringMetadata>
   <df:DefaultFontFamily>Segoe UI</df:DefaultFontFamily>
   <AutoRefresh>0</AutoRefresh>
   <DataSources>
     <DataSource Name="ITI_SYSTEM_DATASOURCE">
-      <rd:SecurityType>Integrated</rd:SecurityType>
+      <rd:SecurityType>DataBase</rd:SecurityType>
       <ConnectionProperties>
         <DataProvider>SQL</DataProvider>
-        <ConnectString>Data Source=DESKTOP-HANA\SQLEXPRESS;Initial Catalog=ITI_SYSTEM;Pooling=False;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=True;Application Name="SQL Server Management Studio"</ConnectString>
-        <IntegratedSecurity>true</IntegratedSecurity>
+        <ConnectString>Data Source=db89261.public.databaseasp.net;Initial Catalog=db89261;MultipleActiveResultSets=True;Encrypt=True;TrustServerCertificate=True</ConnectString>
       </ConnectionProperties>
       <rd:DataSourceID>5722ba7c-4e30-48ca-9d18-1f6da0cdac51</rd:DataSourceID>
     </DataSource>
