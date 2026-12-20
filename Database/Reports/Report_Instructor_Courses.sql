@@ -3,16 +3,22 @@
 CREATE OR ALTER PROCEDURE Report_Instructor_Courses @InstructorID INT
 WITH ENCRYPTION
 AS
-    SELECT C.Name AS CourseName,
-           COUNT(E.StudentID) AS StudentsCount,
-           CONCAT(I.Fname,' ',I.Lname) AS InstructorFullName,
-           @InstructorID AS InstructorID
-    FROM Teaches T
-    JOIN Course C
-        ON T.CourseID = C.CourseID
-    LEFT JOIN Enrollment E
-        ON C.CourseID = E.CourseID
-    JOIN Instructor I ON T.InstructorID = I.InstructorID
-    WHERE T.InstructorID = @InstructorID
-    GROUP BY C.CourseID, C.Name, I.Lname, I.Fname
+    SELECT
+        C.CourseID,
+        C.Name as CourseName,
+        COUNT(S.StudentID) AS StudentsCount,
+        CONCAT(I.Fname, ' ', I.Lname) AS InstructorFullName,
+        I.InstructorID
+    FROM Instructor I
+    JOIN Teaches T ON I.InstructorID = T.InstructorID
+    JOIN Course C ON T.CourseID = C.CourseID
+    LEFT JOIN (
+        Enrollment E JOIN Student S 
+            ON E.StudentID = S.StudentID
+    )
+        ON E.CourseID = T.CourseID
+        AND S.BranchID = T.BranchID
+        AND S.DeptID = T.DeptID
+    WHERE I.InstructorID = @InstructorID
+    GROUP BY C.CourseID, C.Name, I.InstructorID, I.Fname, I.Lname
     ORDER BY C.CourseID;
