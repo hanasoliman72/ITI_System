@@ -11,17 +11,16 @@
       <am:Name>MSRB</am:Name>
       <am:Version>15.1.30001.02</am:Version>
     </am:UpdatedBy>
-    <am:LastModifiedTimestamp>2026-12-19T19:08:54.4501808Z</am:LastModifiedTimestamp>
+    <am:LastModifiedTimestamp>2026-12-20T13:12:59.0132459Z</am:LastModifiedTimestamp>
   </am:AuthoringMetadata>
   <df:DefaultFontFamily>Segoe UI</df:DefaultFontFamily>
   <AutoRefresh>0</AutoRefresh>
   <DataSources>
     <DataSource Name="report4">
-      <rd:SecurityType>Integrated</rd:SecurityType>
+      <rd:SecurityType>DataBase</rd:SecurityType>
       <ConnectionProperties>
         <DataProvider>SQL</DataProvider>
-        <ConnectString>Data Source=.;Initial Catalog=ITI_SYSTEM</ConnectString>
-        <IntegratedSecurity>true</IntegratedSecurity>
+        <ConnectString>Data Source=db89261.public.databaseasp.net;Initial Catalog=db89261;MultipleActiveResultSets=True;Encrypt=True;TrustServerCertificate=True</ConnectString>
       </ConnectionProperties>
       <rd:DataSourceID>958937b6-57cb-4de1-a75b-81f46412e665</rd:DataSourceID>
     </DataSource>
@@ -182,7 +181,7 @@ WHERE CourseID = @CourseID</CommandText>
                               </TextRun>
                             </TextRuns>
                             <Style>
-                              <TextAlign>Right</TextAlign>
+                              <TextAlign>Left</TextAlign>
                             </Style>
                           </Paragraph>
                         </Paragraphs>
@@ -226,7 +225,7 @@ WHERE CourseID = @CourseID</CommandText>
                                   </TextRun>
                                 </TextRuns>
                                 <Style>
-                                  <TextAlign>Right</TextAlign>
+                                  <TextAlign>Center</TextAlign>
                                 </Style>
                               </Paragraph>
                             </Paragraphs>
@@ -283,7 +282,9 @@ WHERE CourseID = @CourseID</CommandText>
                                 </Style>
                               </TextRun>
                             </TextRuns>
-                            <Style />
+                            <Style>
+                              <TextAlign>Left</TextAlign>
+                            </Style>
                           </Paragraph>
                         </Paragraphs>
                         <Style>
@@ -296,6 +297,7 @@ WHERE CourseID = @CourseID</CommandText>
                             <Width>1pt</Width>
                           </BottomBorder>
                           <BackgroundColor>White</BackgroundColor>
+                          <VerticalAlign>Top</VerticalAlign>
                           <PaddingLeft>2pt</PaddingLeft>
                           <PaddingRight>2pt</PaddingRight>
                           <PaddingTop>2pt</PaddingTop>
@@ -334,7 +336,9 @@ WHERE CourseID = @CourseID</CommandText>
                                     </Style>
                                   </TextRun>
                                 </TextRuns>
-                                <Style />
+                                <Style>
+                                  <TextAlign>Center</TextAlign>
+                                </Style>
                               </Paragraph>
                             </Paragraphs>
                             <Style>
@@ -387,10 +391,10 @@ WHERE CourseID = @CourseID</CommandText>
                     <Style>
                       <FontStyle>Normal</FontStyle>
                       <FontFamily>Times New Roman</FontFamily>
-                      <FontSize>12pt</FontSize>
-                      <FontWeight>Normal</FontWeight>
+                      <FontSize>20pt</FontSize>
+                      <FontWeight>Bold</FontWeight>
                       <TextDecoration>None</TextDecoration>
-                      <Color>#000000</Color>
+                      <Color>Indigo</Color>
                     </Style>
                   </TextRun>
                 </TextRuns>
