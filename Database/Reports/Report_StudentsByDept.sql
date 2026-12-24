@@ -10,10 +10,15 @@ BEGIN
         s.Address,
         s.Gender,
         s.BirthDate,
+        s.Age,
+        S.Faculty,
+        g.GPA,
         b.Name AS BranchName,
         d.Name AS DeptName
     FROM Student s
     INNER JOIN Department d ON s.DeptID = d.DeptID
     INNER JOIN Branch b ON s.BranchID = b.BranchID
-    WHERE s.DeptID = @DeptID;
+    LEFT JOIN vw_StudentGPA g ON g.StudentID = s.StudentID
+    WHERE s.DeptID = @DeptID
+    ORDER BY s.StudentID;
 END

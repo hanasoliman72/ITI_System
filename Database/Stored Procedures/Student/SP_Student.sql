@@ -1,20 +1,22 @@
 ----------------------------------------------------Student----------------------------------------------------
 -- SELECT
-DROP PROCEDURE IF EXISTS SP_SelectStudent;
 GO
-CREATE PROCEDURE SP_SelectStudent
+CREATE OR ALTER PROCEDURE SP_SelectStudent
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT StudentID, DeptID, BranchID,
-           Fname, Lname, Email, Phone,
-           Address, Gender, BirthDate
-    FROM Student;
+    SELECT S.StudentID, S.DeptID, S.BranchID,
+           S.Fname, S.Lname, S.Email, S.Phone,
+           S.Address, S.Faculty, S.Gender, S.BirthDate,
+           S.Age, G.GPA
+    FROM Student S
+    LEFT JOIN vw_StudentGPA G ON G.StudentID = S.StudentID
+    ORDER BY S.StudentID;
 END;
 GO
 
-DROP PROCEDURE IF EXISTS SP_InsertStudent;
+-- INSERT
 GO
 CREATE OR ALTER PROCEDURE SP_InsertStudent
     @DeptID INT,
@@ -25,6 +27,7 @@ CREATE OR ALTER PROCEDURE SP_InsertStudent
     @HashPassword VARCHAR(255),
     @Phone VARCHAR(20) = NULL,
     @Address VARCHAR(200) = NULL,
+    @Faculty VARCHAR(100) = NULL,
     @Gender VARCHAR(10),
     @BirthDate DATE = NULL
 AS
@@ -46,13 +49,13 @@ BEGIN
         (
             DeptID, BranchID, Fname, Lname,
             Email, HashPassword, Phone,
-            Address, Gender, BirthDate
+            Address, Faculty, Gender, BirthDate
         )
         VALUES
         (
             @DeptID, @BranchID, @Fname, @Lname,
             @Email, @HashPassword, @Phone,
-            @Address, @Gender, @BirthDate
+            @Address, @Faculty, @Gender, @BirthDate
         );
 
         SELECT CAST(SCOPE_IDENTITY() AS INT) AS StudentID;
