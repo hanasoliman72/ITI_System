@@ -77,8 +77,12 @@ CREATE TABLE Student (
 	HashPassword VARCHAR(255) NOT NULL,
 	Phone VARCHAR(20),
 	Address VARCHAR(200),
+	Faculty VARCHAR(100),
 	Gender VARCHAR(10) NOT NULL,
 	BirthDate DATE,
+	Age AS (DATEDIFF(YEAR, BirthDate, GETDATE())
+	        - CASE WHEN DATEADD(YEAR, DATEDIFF(YEAR, BirthDate, GETDATE()), BirthDate) > CAST(GETDATE() AS DATE)
+	               THEN 1 ELSE 0 END),
 
 	CONSTRAINT PK_Student PRIMARY KEY(StudentID),
 	CONSTRAINT FK_Student_Department_Branch FOREIGN KEY(DeptID,BranchID) 
@@ -95,7 +99,7 @@ CREATE TABLE Course (
 	CourseID INT IDENTITY(1,1) NOT NULL,
 	Name VARCHAR(100) NOT NULL,
 	Description VARCHAR(500),
-	DurationHours INT,
+	DurationHours INT NOT NULL,
 	MaxDegree INT,
 	MinDegree INT,
 

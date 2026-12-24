@@ -11,7 +11,7 @@
       <am:Name>MSRB</am:Name>
       <am:Version>15.1.30001.02</am:Version>
     </am:UpdatedBy>
-    <am:LastModifiedTimestamp>2026-12-20T15:39:06.6197014Z</am:LastModifiedTimestamp>
+    <am:LastModifiedTimestamp>2026-12-24T13:16:19.1733910Z</am:LastModifiedTimestamp>
   </am:AuthoringMetadata>
   <df:DefaultFontFamily>Segoe UI</df:DefaultFontFamily>
   <AutoRefresh>0</AutoRefresh>
@@ -63,6 +63,10 @@
         <Field Name="Percentage">
           <rd:TypeName>System.Decimal</rd:TypeName>
           <DataField>Percentage</DataField>
+        </Field>
+        <Field Name="GPA">
+          <rd:TypeName>System.Decimal</rd:TypeName>
+          <DataField>GPA</DataField>
         </Field>
       </Fields>
     </DataSet>
@@ -584,7 +588,7 @@
               <Paragraph>
                 <TextRuns>
                   <TextRun>
-                    <Value>="Student: " &amp; First(Fields!StudentName.Value, "DataSet1") &amp; "     ID: " &amp; First(Fields!StudentID.Value, "DataSet1")</Value>
+                    <Value>="Student: " &amp; First(Fields!StudentName.Value, "DataSet1") &amp; "     ID: " &amp; First(Fields!StudentID.Value, "DataSet1") &amp; "     GPA: " &amp; First(Fields!GPA.Value, "DataSet1")</Value>
                     <Style>
                       <FontFamily>Arial</FontFamily>
                       <FontSize>20pt</FontSize>
@@ -597,7 +601,7 @@
               </Paragraph>
             </Paragraphs>
             <Height>0.5in</Height>
-            <Width>5.5in</Width>
+            <Width>8.48333in</Width>
             <ZIndex>1</ZIndex>
             <Style>
               <Border>

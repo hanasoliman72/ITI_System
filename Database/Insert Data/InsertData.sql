@@ -65,7 +65,9 @@ INSERT INTO Student (StudentID, DeptID, BranchID, Fname, Lname, Email, HashPassw
 (12, 4, 1, 'Esraa',   'Hany',   'esraa.hany@student.iti.eg',     @pwd, '01201000012', 'Giza',        'Female', '2000-05-07');
 SET IDENTITY_INSERT Student OFF;
 GO
-
+INSERT INTO Student (DeptID, BranchID, Fname, Lname, Email, HashPassword, Phone, Address, Faculty, Gender, BirthDate)
+VALUES (1, 1, 'Sara', 'Ali', 'sara@iti.com', '<hash>', '0100000000', 'Assiut', 'Faculty of Engineering', 'Female', '2002-05-14');
+GO
 ------------------------------------------------------------ Course
 SET IDENTITY_INSERT Course ON;
 INSERT INTO Course (CourseID, Name, Description, DurationHours, MaxDegree, MinDegree) VALUES
