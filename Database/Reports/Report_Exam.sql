@@ -1,8 +1,9 @@
 -- 5.Report that takes exam number and returns 
 -- the Questions in it and choices [freeform report]
 CREATE OR ALTER PROCEDURE Report_Exam @examID INT
-WITH ENCRYPTION
 AS
+BEGIN
+	SET NOCOUNT ON;
 	SELECT Q.QuestionID, 
 		Q.Text AS QuestionText, 
 		Q.Mark AS QuestionMark, 
@@ -17,4 +18,5 @@ AS
 
 	WHERE I.ExamID = @examID
 	GROUP BY Q.QuestionID, Q.Text, Q.Mark
-	ORDER BY Q.QuestionID;
+	ORDER BY Q.QuestionID
+END;

@@ -1,7 +1,7 @@
-----------------------------------------------------Student----------------------------------------------------
 -- SELECT
-GO
 CREATE OR ALTER PROCEDURE SP_SelectStudent
+    @StudentID INT = NULL,
+    @DeptID INT = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -11,13 +11,14 @@ BEGIN
            S.Address, S.Faculty, S.Gender, S.BirthDate,
            S.Age, G.GPA
     FROM Student S
-    LEFT JOIN vw_StudentGPA G ON G.StudentID = S.StudentID
+    LEFT JOIN dbo.vw_StudentGPA G ON G.StudentID = S.StudentID
+    WHERE (@StudentID IS NULL OR S.StudentID = @StudentID)
+      AND (@DeptID    IS NULL OR S.DeptID    = @DeptID)
     ORDER BY S.StudentID;
 END;
 GO
 
 -- INSERT
-GO
 CREATE OR ALTER PROCEDURE SP_InsertStudent
     @DeptID INT,
     @BranchID INT,
@@ -43,7 +44,7 @@ BEGIN
             WHERE DeptID = @DeptID
               AND BranchID = @BranchID
         )
-            THROW 50010, 'Invalid Department or Branch combination.', 1;
+            THROW 51403, 'Invalid Department or Branch combination.', 1;
 
         INSERT INTO Student
         (
@@ -64,10 +65,10 @@ BEGIN
     BEGIN CATCH
 
         IF ERROR_NUMBER() = 547
-            THROW 50010, 'Invalid Department or Branch combination.', 1;
+            THROW 51403, 'Invalid Department or Branch combination or invalid data (gender, birth date).', 1;
 
         ELSE IF ERROR_NUMBER() IN (2601, 2627)
-            THROW 50011, 'Email already exists.', 1;
+            THROW 51402, 'Email already exists.', 1;
 
         ELSE
             THROW;
@@ -77,8 +78,6 @@ END;
 GO
 
 -- UPDATE
-DROP PROCEDURE IF EXISTS SP_UpdateStudent;
-GO
 CREATE OR ALTER PROCEDURE SP_UpdateStudent
     @StudentID INT,
     @DeptID INT,
@@ -88,6 +87,7 @@ CREATE OR ALTER PROCEDURE SP_UpdateStudent
     @Email VARCHAR(100),
     @Phone VARCHAR(20) = NULL,
     @Address VARCHAR(200) = NULL,
+    @Faculty VARCHAR(100) = NULL,
     @Gender VARCHAR(10),
     @BirthDate DATE = NULL
 AS
@@ -102,7 +102,7 @@ BEGIN
             FROM Student
             WHERE StudentID = @StudentID
         )
-            THROW 50012, 'Student not found.', 1;
+            THROW 51401, 'Student not found.', 1;
 
         IF NOT EXISTS
         (
@@ -111,7 +111,7 @@ BEGIN
             WHERE DeptID = @DeptID
               AND BranchID = @BranchID
         )
-            THROW 50010, 'Invalid Department or Branch combination.', 1;
+            THROW 51403, 'Invalid Department or Branch combination.', 1;
 
         UPDATE Student
         SET DeptID = @DeptID,
@@ -121,6 +121,7 @@ BEGIN
             Email = @Email,
             Phone = @Phone,
             Address = @Address,
+            Faculty = @Faculty,
             Gender = @Gender,
             BirthDate = @BirthDate
         WHERE StudentID = @StudentID;
@@ -129,10 +130,10 @@ BEGIN
     BEGIN CATCH
 
         IF ERROR_NUMBER() = 547
-            THROW 50010, 'Invalid Department or Branch combination.', 1;
+            THROW 51403, 'Invalid Department or Branch combination.', 1;
 
         ELSE IF ERROR_NUMBER() IN (2601, 2627)
-            THROW 50011, 'Email already exists.', 1;
+            THROW 51402, 'Email already exists.', 1;
 
         ELSE
             THROW;
@@ -142,8 +143,6 @@ END;
 GO
 
 -- DELETE
-DROP PROCEDURE IF EXISTS SP_DeleteStudent;
-GO
 CREATE OR ALTER PROCEDURE SP_DeleteStudent
     @StudentID INT
 AS
@@ -158,7 +157,7 @@ BEGIN
             FROM Student
             WHERE StudentID = @StudentID
         )
-            THROW 50004, 'Student not found.', 1;
+            THROW 51401, 'Student not found.', 1;
 
         DELETE FROM Student
         WHERE StudentID = @StudentID;
@@ -167,7 +166,7 @@ BEGIN
     BEGIN CATCH
 
         IF ERROR_NUMBER() = 547
-            THROW 50013, 'Cannot delete this student because related records exist.', 1;
+            THROW 51404, 'Cannot delete this student because related records exist.', 1;
 
         ELSE
             THROW;

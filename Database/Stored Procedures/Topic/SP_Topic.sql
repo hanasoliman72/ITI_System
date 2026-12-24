@@ -1,7 +1,4 @@
-----------------------------------------------------Topic----------------------------------------------------
 -- SELECT
-DROP PROCEDURE IF EXISTS SP_SelectTopic;
-GO
 CREATE OR ALTER PROCEDURE SP_SelectTopic
 AS
 BEGIN
@@ -13,8 +10,6 @@ END;
 GO
 
 -- INSERT
-DROP PROCEDURE IF EXISTS SP_InsertTopic;
-GO
 CREATE OR ALTER PROCEDURE SP_InsertTopic
     @Name VARCHAR(100),
     @CourseID INT
@@ -42,8 +37,6 @@ END;
 GO
 
 -- UPDATE
-DROP PROCEDURE IF EXISTS SP_UpdateTopic;
-GO
 CREATE OR ALTER PROCEDURE SP_UpdateTopic
     @TopicID INT,
     @Name VARCHAR(100),
@@ -88,8 +81,6 @@ END;
 GO
 
 -- DELETE
-DROP PROCEDURE IF EXISTS SP_DeleteTopic;
-GO
 CREATE OR ALTER PROCEDURE SP_DeleteTopic
     @TopicID INT
 AS

@@ -1,6 +1,4 @@
 -- SELECT
-DROP PROCEDURE IF EXISTS SP_SelectEnrollment;
-GO
 CREATE OR ALTER PROCEDURE SP_SelectEnrollment
 AS
 BEGIN
@@ -12,31 +10,40 @@ END;
 GO
 
 -- INSERT
-DROP PROCEDURE IF EXISTS SP_InsertEnrollment;
-GO
 CREATE OR ALTER PROCEDURE SP_InsertEnrollment
     @StudentID INT,
-    @CourseID INT,
-    @Grade DECIMAL(5,2) = NULL
+    @CourseID INT
 AS
 BEGIN
     SET NOCOUNT ON;
 
     BEGIN TRY
 
+        IF NOT EXISTS (SELECT 1 FROM dbo.Student WHERE StudentID = @StudentID)
+            THROW 51803, 'Student not found.', 1;
+
+        IF NOT EXISTS (SELECT 1 FROM dbo.Course WHERE CourseID = @CourseID)
+            THROW 51803, 'Course not found.', 1;
+            
+        IF NOT EXISTS (SELECT 1
+                       FROM Student S
+                       JOIN Teaches T ON T.BranchID = S.BranchID AND T.DeptID = S.DeptID
+                       WHERE S.StudentID = @StudentID AND T.CourseID = @CourseID)
+            THROW 51805, 'This course is not taught in the student branch and department.', 1;
+
         INSERT INTO Enrollment
-            (StudentID, CourseID, Grade)
+            (StudentID, CourseID)
         VALUES
-            (@StudentID, @CourseID, @Grade);
+            (@StudentID, @CourseID);
 
     END TRY
     BEGIN CATCH
 
         IF ERROR_NUMBER() = 547
-            THROW 50040, 'Invalid Student or Course reference.', 1;
+            THROW 51803, 'Invalid Student or Course reference.', 1;
 
         ELSE IF ERROR_NUMBER() IN (2601, 2627)
-            THROW 50041, 'This student is already enrolled in this course.', 1;
+            THROW 51802, 'This student is already enrolled in this course.', 1;
 
         ELSE
             THROW;
@@ -46,8 +53,6 @@ END;
 GO
 
 -- UPDATE
-DROP PROCEDURE IF EXISTS SP_UpdateEnrollment;
-GO
 CREATE OR ALTER PROCEDURE SP_UpdateEnrollment
     @StudentID INT,
     @CourseID INT,
@@ -65,7 +70,7 @@ BEGIN
             WHERE StudentID = @StudentID
               AND CourseID = @CourseID
         )
-            THROW 50008, 'Enrollment not found.', 1;
+            THROW 51801, 'Enrollment not found.', 1;
 
         UPDATE Enrollment
         SET Grade = @Grade
@@ -76,7 +81,7 @@ BEGIN
     BEGIN CATCH
 
         IF ERROR_NUMBER() = 547
-            THROW 50042, 'Invalid Grade value.', 1;
+            THROW 51803, 'Invalid Grade value.', 1;
 
         ELSE
             THROW;
@@ -86,8 +91,6 @@ END;
 GO
 
 -- DELETE
-DROP PROCEDURE IF EXISTS SP_DeleteEnrollment;
-GO
 CREATE OR ALTER PROCEDURE SP_DeleteEnrollment
     @StudentID INT,
     @CourseID INT

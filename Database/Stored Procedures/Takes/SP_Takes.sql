@@ -1,7 +1,4 @@
-----------------------------------------------------Takes----------------------------------------------------
 -- SELECT
-DROP PROCEDURE IF EXISTS SP_SelectTakes;
-GO
 CREATE OR ALTER PROCEDURE SP_SelectTakes
 AS
 BEGIN
@@ -13,19 +10,16 @@ END;
 GO
 
 -- INSERT
-DROP PROCEDURE IF EXISTS SP_InsertTakes;
-GO
 CREATE OR ALTER PROCEDURE SP_InsertTakes
     @StudentID INT,
-    @ExamID INT,
-    @Mark DECIMAL(5,2) = NULL
+    @ExamID INT
 AS
 BEGIN
     SET NOCOUNT ON;
 
     BEGIN TRY
-        INSERT INTO Takes (StudentID, ExamID, Mark)
-        VALUES (@StudentID, @ExamID, @Mark);
+        INSERT INTO Takes (StudentID, ExamID)
+        VALUES (@StudentID, @ExamID);
     END TRY
     BEGIN CATCH
         IF ERROR_NUMBER() = 547
@@ -39,8 +33,6 @@ END;
 GO
 
 -- UPDATE
-DROP PROCEDURE IF EXISTS SP_UpdateTakes;
-GO
 CREATE OR ALTER PROCEDURE SP_UpdateTakes
     @StudentID INT,
     @ExamID INT,
@@ -73,8 +65,6 @@ END;
 GO
 
 -- DELETE
-DROP PROCEDURE IF EXISTS SP_DeleteTakes;
-GO
 CREATE OR ALTER PROCEDURE SP_DeleteTakes
     @StudentID INT,
     @ExamID INT

@@ -1,7 +1,4 @@
-----------------------------------------------------Department_Branch----------------------------------------------------
 -- SELECT
-DROP PROCEDURE IF EXISTS SP_SelectDepartment_Branch;
-GO
 CREATE OR ALTER PROCEDURE SP_SelectDepartment_Branch
 AS
 BEGIN
@@ -13,8 +10,6 @@ END;
 GO
 
 -- INSERT
-DROP PROCEDURE IF EXISTS SP_InsertDepartment_Branch;
-GO
 CREATE OR ALTER PROCEDURE SP_InsertDepartment_Branch
     @BranchID INT,
     @DeptID INT
@@ -40,8 +35,6 @@ END;
 GO
 
 -- DELETE
-DROP PROCEDURE IF EXISTS SP_DeleteDepartment_Branch;
-GO
 CREATE OR ALTER PROCEDURE SP_DeleteDepartment_Branch
     @BranchID INT,
     @DeptID INT

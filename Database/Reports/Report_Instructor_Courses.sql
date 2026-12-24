@@ -3,6 +3,8 @@
 CREATE OR ALTER PROCEDURE Report_Instructor_Courses @InstructorID INT
 WITH ENCRYPTION
 AS
+BEGIN
+    SET NOCOUNT ON;
     SELECT
         C.CourseID,
         C.Name as CourseName,
@@ -21,4 +23,5 @@ AS
         AND S.DeptID = T.DeptID
     WHERE I.InstructorID = @InstructorID
     GROUP BY C.CourseID, C.Name, I.InstructorID, I.Fname, I.Lname
-    ORDER BY C.CourseID;
+    ORDER BY C.CourseID
+END;
