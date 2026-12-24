@@ -1,7 +1,4 @@
-----------------------------------------------------Exam----------------------------------------------------
 -- SELECT
-DROP PROCEDURE IF EXISTS SP_SelectExam;
-GO
 CREATE OR ALTER PROCEDURE SP_SelectExam
 AS
 BEGIN
@@ -14,8 +11,6 @@ END;
 GO
 
 -- INSERT
-DROP PROCEDURE IF EXISTS SP_InsertExam;
-GO
 CREATE OR ALTER PROCEDURE SP_InsertExam
     @ExamDate DATETIME,
     @Duration INT,
@@ -26,15 +21,13 @@ BEGIN
     SET NOCOUNT ON;
 
     BEGIN TRY
-        BEGIN TRANSACTION;
-
         -- Check Course
         IF NOT EXISTS (
             SELECT 1
             FROM Course
             WHERE CourseID = @CourseID
         )
-            THROW 50130, 'The selected Course does not exist.', 1;
+            THROW 52103, 'The selected Course does not exist.', 1;
 
         -- Validate Questions and their Course
         IF EXISTS (
@@ -45,7 +38,15 @@ BEGIN
             WHERE Q.QuestionID IS NULL
                OR Q.CourseID <> @CourseID
         )
-            THROW 50131, 'One or more Questions do not exist or do not belong to this Course.', 1;
+            THROW 52105, 'One or more Questions do not exist or do not belong to this Course.', 1;
+
+        IF NOT EXISTS (SELECT 1 FROM @QuestionIDs)
+            THROW 52105, 'An exam must contain at least one question.', 1;
+
+        IF EXISTS (SELECT 1 FROM @QuestionIDs WHERE dbo.fn_QuestionIsReady(QuestionID) = 0)
+            THROW 52105, 'Every question in an exam must have all its choices and exactly one correct choice.', 1;
+
+        BEGIN TRANSACTION;
 
         -- Insert Exam
         INSERT INTO Exam
@@ -86,8 +87,6 @@ END;
 GO
 
 -- UPDATE
-DROP PROCEDURE IF EXISTS SP_UpdateExam;
-GO
 CREATE OR ALTER PROCEDURE SP_UpdateExam
     @ExamID INT,
     @ExamDate DATETIME,
@@ -98,30 +97,20 @@ BEGIN
     SET NOCOUNT ON;
 
     BEGIN TRY
-        IF NOT EXISTS (
-            SELECT 1
-            FROM Exam
-            WHERE ExamID = @ExamID
-        )
-            THROW 50133, 'Exam not found.', 1;
+        IF NOT EXISTS (SELECT 1 FROM dbo.Exam WHERE ExamID = @ExamID)
+            THROW 52101, 'Exam not found.', 1;
 
-        IF NOT EXISTS (
-            SELECT 1
-            FROM Course
-            WHERE CourseID = @CourseID
-        )
-            THROW 50130, 'The selected Course does not exist.', 1;
+        IF EXISTS (SELECT 1 FROM dbo.Takes WHERE ExamID = @ExamID)
+            THROW 52105, 'This exam has already been taken and cannot be changed.', 1;
 
-        -- Existing Questions must belong to the new Course
-        IF EXISTS (
-            SELECT 1
-            FROM Includes I
-            INNER JOIN Question Q
-                ON Q.QuestionID = I.QuestionID
-            WHERE I.ExamID = @ExamID
-              AND Q.CourseID <> @CourseID
-        )
-            THROW 50134, 'Cannot change Course because some included Questions belong to another Course.', 1;
+        IF NOT EXISTS (SELECT 1 FROM dbo.Course WHERE CourseID = @CourseID)
+            THROW 52103, 'The selected course does not exist.', 1;
+
+        IF EXISTS (SELECT 1
+                   FROM Includes I
+                   JOIN Question Q ON Q.QuestionID = I.QuestionID
+                   WHERE I.ExamID = @ExamID AND Q.CourseID <> @CourseID)
+            THROW 52105, 'Cannot change the course because some included questions belong to another course.', 1;
 
         UPDATE Exam
         SET ExamDate = @ExamDate,
@@ -139,8 +128,6 @@ END;
 GO
 
 -- DELETE
-DROP PROCEDURE IF EXISTS SP_DeleteExam;
-GO
 CREATE OR ALTER PROCEDURE SP_DeleteExam
     @ExamID INT
 AS
@@ -160,7 +147,7 @@ BEGIN
     END TRY
     BEGIN CATCH
         IF ERROR_NUMBER() = 547
-            THROW 50137, 'Cannot delete this Exam because related records exist. Delete its Includes records first.', 1;
+            THROW 52104, 'Cannot delete this Exam because related records exist. Delete its Includes records first.', 1;
         ELSE
             THROW;
     END CATCH

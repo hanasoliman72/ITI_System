@@ -1,7 +1,4 @@
-----------------------------------------------------Teaches----------------------------------------------------
 -- SELECT
-DROP PROCEDURE IF EXISTS SP_SelectTeaches;
-GO
 CREATE OR ALTER PROCEDURE SP_SelectTeaches
 AS
 BEGIN
@@ -13,8 +10,6 @@ END;
 GO
 
 -- INSERT
-DROP PROCEDURE IF EXISTS SP_InsertTeaches;
-GO
 CREATE OR ALTER PROCEDURE SP_InsertTeaches
     @CourseID INT,
     @BranchID INT,
@@ -48,9 +43,7 @@ END;
 GO
 
 -- UPDATE
-DROP PROCEDURE IF EXISTS SP_UpdateTeaches;
-GO
-CREATE PROCEDURE SP_UpdateTeaches
+CREATE OR ALTER PROCEDURE SP_UpdateTeaches
     @CourseID INT,
     @BranchID INT,
     @DeptID INT,
@@ -85,8 +78,6 @@ END;
 GO
 
 -- DELETE
-DROP PROCEDURE IF EXISTS SP_DeleteTeaches;
-GO
 CREATE OR ALTER PROCEDURE SP_DeleteTeaches
     @CourseID INT,
     @BranchID INT,

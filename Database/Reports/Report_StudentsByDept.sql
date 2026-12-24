@@ -2,6 +2,7 @@ CREATE OR ALTER PROCEDURE Report_StudentsByDept
     @DeptID INT
 AS
 BEGIN
+    SET NOCOUNT ON;
     SELECT 
         s.StudentID,
         s.Fname + ' ' + s.Lname AS FullName,

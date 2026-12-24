@@ -1,7 +1,4 @@
-----------------------------------------------------Answers----------------------------------------------------
 -- SELECT
-DROP PROCEDURE IF EXISTS SP_SelectAnswers;
-GO
 CREATE OR ALTER PROCEDURE SP_SelectAnswers
 AS
 BEGIN
@@ -14,15 +11,11 @@ END;
 GO
 
 -- INSERT
-DROP PROCEDURE IF EXISTS SP_InsertAnswer;
-GO
 CREATE OR ALTER PROCEDURE SP_InsertAnswer
     @StudentID INT,
     @ExamID INT,
     @QuestionID INT,
-    @ChoiceNumber INT = NULL,
-    @IsCorrect BIT = NULL,
-    @Mark DECIMAL(5,2) = NULL
+    @ChoiceNumber INT = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -31,12 +24,12 @@ BEGIN
         INSERT INTO Answers
         (
             StudentID, ExamID, QuestionID,
-            ChoiceNumber, IsCorrect, Mark
+            ChoiceNumber
         )
         VALUES
         (
             @StudentID, @ExamID, @QuestionID,
-            @ChoiceNumber, @IsCorrect, @Mark
+            @ChoiceNumber
         );
 
         SELECT CAST(SCOPE_IDENTITY() AS INT) AS AnswerID;
@@ -53,8 +46,6 @@ END;
 GO
 
 -- UPDATE
-DROP PROCEDURE IF EXISTS SP_UpdateAnswer;
-GO
 CREATE OR ALTER PROCEDURE SP_UpdateAnswer
     @ID INT,
     @ChoiceNumber INT = NULL,
@@ -88,8 +79,6 @@ END;
 GO
 
 -- DELETE
-DROP PROCEDURE IF EXISTS SP_DeleteAnswer;
-GO
 CREATE OR ALTER PROCEDURE SP_DeleteAnswer
     @ID INT
 AS

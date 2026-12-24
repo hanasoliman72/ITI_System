@@ -4,4 +4,3 @@ IF TYPE_ID('dbo.QuestionIDList') IS NULL
     (
         QuestionID INT PRIMARY KEY
     );');
-GO

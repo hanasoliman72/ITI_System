@@ -1,7 +1,4 @@
-----------------------------------------------------Branch----------------------------------------------------
 -- SELECT
-DROP PROCEDURE IF EXISTS SP_SelectBranch;
-GO
 CREATE OR ALTER PROCEDURE SP_SelectBranch
 AS
 BEGIN
@@ -13,8 +10,6 @@ END;
 GO
 
 -- INSERT
-DROP PROCEDURE IF EXISTS SP_InsertBranch;
-GO
 CREATE OR ALTER PROCEDURE SP_InsertBranch
     @Name VARCHAR(100),
     @Location VARCHAR(200) = NULL,
@@ -36,8 +31,6 @@ END;
 GO
 
 -- UPDATE
-DROP PROCEDURE IF EXISTS SP_UpdateBranch;
-GO
 CREATE OR ALTER PROCEDURE SP_UpdateBranch
     @BranchID INT,
     @Name VARCHAR(100),
@@ -68,8 +61,6 @@ END;
 GO
 
 -- DELETE
-DROP PROCEDURE IF EXISTS SP_DeleteBranch;
-GO
 CREATE OR ALTER PROCEDURE SP_DeleteBranch
     @BranchID INT
 AS

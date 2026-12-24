@@ -2,6 +2,8 @@
 -- the Questions in this exam with the student answers.
 CREATE OR ALTER PROCEDURE Report_Student_Exam @examID INT, @studentID INT
 AS
+BEGIN
+    SET NOCOUNT ON;
 	SELECT  
 		S.StudentID,
         CONCAT(S.Fname, ' ', S.Lname) AS StudentFullName,
@@ -37,4 +39,5 @@ AS
 
     WHERE T.ExamID = @ExamID
       AND T.StudentID = @StudentID
-    ORDER BY Q.QuestionID;
+    ORDER BY Q.QuestionID
+END;

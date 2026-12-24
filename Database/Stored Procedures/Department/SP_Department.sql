@@ -1,8 +1,4 @@
-----------------------------------------------------Department----------------------------------------------------
-
 -- SELECT
-DROP PROCEDURE IF EXISTS SP_SelectDepartment;
-GO
 CREATE OR ALTER PROCEDURE SP_SelectDepartment
 AS
 BEGIN
@@ -14,8 +10,6 @@ END;
 GO
 
 -- INSERT
-DROP PROCEDURE IF EXISTS SP_InsertDepartment;
-GO
 CREATE OR ALTER PROCEDURE SP_InsertDepartment
     @Name VARCHAR(100),
     @Description VARCHAR(500) = NULL
@@ -36,8 +30,6 @@ END;
 GO
 
 -- UPDATE
-DROP PROCEDURE IF EXISTS SP_UpdateDepartment;
-GO
 CREATE OR ALTER PROCEDURE SP_UpdateDepartment
     @DeptID INT,
     @Name VARCHAR(100),
@@ -66,8 +58,6 @@ END;
 GO
 
 -- DELETE
-DROP PROCEDURE IF EXISTS SP_DeleteDepartment;
-GO
 CREATE OR ALTER PROCEDURE SP_DeleteDepartment
     @DeptID INT
 AS
@@ -93,4 +83,3 @@ BEGIN
     END CATCH
 END;
 GO
-
