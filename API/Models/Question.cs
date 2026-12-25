@@ -15,7 +15,7 @@ public partial class Question
 
     public int CourseId { get; set; }
 
-    public virtual Choice? Choice { get; set; }
+    public virtual ICollection<Choice> Choices { get; set; } = new List<Choice>();
 
     public virtual Course Course { get; set; } = null!;
 

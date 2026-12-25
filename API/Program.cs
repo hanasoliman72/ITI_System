@@ -1,4 +1,5 @@
-
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Test_ITI.Models;
 
@@ -12,6 +13,18 @@ builder.Services.AddDbContext<ITIContext>(options =>
 	options.UseSqlServer(
 		builder.Configuration.GetConnectionString("DefaultConnection")
 	));
+
+// cookie login
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.Cookie.SameSite = SameSiteMode.Strict;
+        // return 401/403 instead of redirecting to a login page
+        options.Events.OnRedirectToLogin = c => { c.Response.StatusCode = 401; return Task.CompletedTask; };
+        options.Events.OnRedirectToAccessDenied = c => { c.Response.StatusCode = 403; return Task.CompletedTask; };
+    });
+builder.Services.AddAuthorization();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -23,6 +36,21 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+// turn stored procedure errors into readable responses
+app.Use(async (context, next) =>
+{
+    try { await next(); }
+    catch (SqlException e) when (e.Number >= 50000 || e.Number is 547 or 2601 or 2627)
+    {
+        context.Response.StatusCode = e.Number >= 50000 ? 400 : 409;
+        await context.Response.WriteAsJsonAsync(new
+        {
+            error = e.Number >= 50000 ? e.Message : "Conflicts with existing data."
+        });
+    }
+});
+
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

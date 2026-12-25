@@ -1,0 +1,8 @@
+# Visual Studio
+.vs/
+
+# .NET generated files
+bin/
+obj/
+
+appsettings.Development.json
