@@ -101,8 +101,8 @@ public partial class ITIContext : DbContext
                 .HasMaxLength(300)
                 .IsUnicode(false);
 
-            entity.HasOne(d => d.Question).WithOne(p => p.Choice)
-                .HasForeignKey<Choice>(d => d.QuestionId)
+            entity.HasOne(d => d.Question).WithMany(p => p.Choices)
+                .HasForeignKey(d => d.QuestionId)
                 .HasConstraintName("FK_Choice_Question");
         });
 
