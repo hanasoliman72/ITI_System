@@ -1,8 +1,8 @@
+import { control, card, Button, Badge, Select, Modal, Table } from '../../components/ui'
+import { Title, Stats, SectionHead } from '../../components/layout'
+import { courseName, scorePct } from '../shared/academics'
+import { personName, type Data, dateOffset, displayDate } from '../../types'
 import { useState } from 'react'
-import { dateOffset, displayDate, personName, type Data } from './academic'
-import { Badge, Button, Modal, Table, card, control } from './Interface'
-import { Select } from './Management'
-import { SectionHead, Stats, Title, courseName, scorePct } from './Student'
 
 export function ExamInsights({ data }: { data: Data }) {
   const [query, setQuery] = useState('')
