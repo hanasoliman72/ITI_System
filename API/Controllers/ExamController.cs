@@ -17,7 +17,7 @@ public class ExamController(ITIContext db) : ControllerBase
     [HttpPost("questions"), Authorize(Roles = "Instructor")]
     public async Task<IActionResult> AddQuestion(QuestionCreateDto d)
     {
-        var choices = new DataTable("ChoiceList");   // column order must match the SQL type
+        var choices = new DataTable("ChoiceList");
         choices.Columns.Add("ChoiceNumber", typeof(int));
         choices.Columns.Add("Text", typeof(string));
         choices.Columns.Add("IsCorrect", typeof(bool));
@@ -54,7 +54,7 @@ public class ExamController(ITIContext db) : ControllerBase
     public async Task<IActionResult> Submit(int examId, SubmitExamDto d)
     {
         if (!await Assigned(examId)) return Forbid();
-        var answers = new DataTable("AnswerList");   // column order must match the SQL type
+        var answers = new DataTable("AnswerList");
         answers.Columns.Add("QuestionID", typeof(int));
         answers.Columns.Add("ChoiceNumber", typeof(int));
         foreach (var a in d.Answers) answers.Rows.Add(a.QuestionID, (object?)a.ChoiceNumber ?? DBNull.Value);
