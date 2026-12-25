@@ -14,9 +14,12 @@ public class ExamController(ITIContext db) : ControllerBase
 {
     int UserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
+    Task<bool> Teaches(int course) => db.Teaches.AnyAsync(t => t.CourseId == course && t.InstructorId == UserId);
+
     [HttpPost("questions"), Authorize(Roles = "Instructor")]
     public async Task<IActionResult> AddQuestion(QuestionCreateDto d)
     {
+        if (!await Teaches(d.CourseID)) return Forbid();
         var choices = new DataTable("ChoiceList");
         choices.Columns.Add("ChoiceNumber", typeof(int));
         choices.Columns.Add("Text", typeof(string));
@@ -26,7 +29,11 @@ public class ExamController(ITIContext db) : ControllerBase
     }
 
     [HttpDelete("questions/{id}"), Authorize(Roles = "Instructor")]
-    public async Task<IActionResult> DeleteQuestion(int id) { await db.Proc("SP_DeleteQuestion", new { QuestionID = id }); return NoContent(); }
+    public async Task<IActionResult> DeleteQuestion(int id) {
+        var q = await db.Questions.FindAsync(id);
+        if (q == null) return NotFound();
+        if (!await Teaches(q.CourseId)) return Forbid();
+        await db.Proc("SP_DeleteQuestion", new { QuestionID = id }); return NoContent(); }
 
     [HttpPost("exams"), Authorize(Roles = "Instructor")]
     public async Task<IActionResult> Generate(ExamGenerateDto d) => Ok(new { examId = await db.Proc("SP_ExamGeneration",
@@ -44,6 +51,7 @@ public class ExamController(ITIContext db) : ControllerBase
     public async Task<IActionResult> GetExam(int examId)
     {
         if (!await Assigned(examId)) return Forbid();
+        if (!await IsOpen(examId, 0)) return BadRequest(new { error = "This exam is not open now." });
         return Ok(await db.Includes.Where(i => i.ExamId == examId).Select(i => new {
             i.QuestionId, i.Question.Text, i.Question.Type, i.Question.Mark,
             Choices = i.Question.Choices.OrderBy(c => c.ChoiceNumber).Select(c => new { c.ChoiceNumber, c.Text })
@@ -54,6 +62,8 @@ public class ExamController(ITIContext db) : ControllerBase
     public async Task<IActionResult> Submit(int examId, SubmitExamDto d)
     {
         if (!await Assigned(examId)) return Forbid();
+        // 2 minutes of grace for the automatic submit at the deadline
+        if (!await IsOpen(examId, 2)) return BadRequest(new { error = "The exam time is over or has not started." });
         var answers = new DataTable("AnswerList");
         answers.Columns.Add("QuestionID", typeof(int));
         answers.Columns.Add("ChoiceNumber", typeof(int));
@@ -68,6 +78,12 @@ public class ExamController(ITIContext db) : ControllerBase
         var id = UserId;
         var r = await db.Database.SqlQuery<ExamResultDto>($"EXEC dbo.SP_ExamCorrection @StudentID={id}, @ExamID={examId}").ToListAsync();
         return Ok(r.FirstOrDefault());
+    }
+
+    async Task<bool> IsOpen(int examId, int grace)
+    {
+        var e = await db.Exams.AsNoTracking().FirstOrDefaultAsync(x => x.ExamId == examId);
+        return e != null && DateTime.Now >= e.ExamDate && DateTime.Now <= e.ExamDate.AddMinutes(e.Duration + grace);
     }
 
     Task<bool> Assigned(int examId) => db.Takes.AnyAsync(t => t.ExamId == examId && t.StudentId == UserId);

@@ -27,6 +27,16 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+app.Use(async (ctx, next) =>
+{
+    try { await next(); }
+    catch (Exception e) when (e is Microsoft.Data.SqlClient.SqlException || e is DbUpdateException)
+    {
+        ctx.Response.StatusCode = 400;
+        await ctx.Response.WriteAsJsonAsync(new { error = e.GetBaseException().Message });
+    }
+});
+
 // Configure the HTTP request pipeline.
 
 if (app.Environment.IsDevelopment())
