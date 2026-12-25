@@ -1,0 +1,61 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', sans-serif;
+  --color-ink: #172b4d;
+  --color-copy: #263238;
+  --color-muted: #52647a;
+  --color-line: #e5e9f0;
+  --color-canvas: #f5f7fa;
+  --color-brand: #c62828;
+}
+
+@layer base {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-ink: #edf3ff;
+    --color-copy: #dae4f3;
+    --color-muted: #afbed3;
+    --color-line: #394b63;
+    --color-canvas: #111a29;
+  }
+  body { @apply bg-canvas font-sans text-sm text-copy; }
+  button:not(:disabled) { cursor: pointer; }
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  [data-theme='dark'] .bg-white { background-color: #1b283b; }
+  [data-theme='dark'] :is([class~='bg-[#f8fafc]'], [class~='hover:bg-[#fcfdff]']:hover) { background-color: #223249; }
+  [data-theme='dark'] :is([class~='bg-[#fae9ea]'], [class~='bg-[#f9e8e9]'], [class~='bg-[#fcecee]'], [class~='bg-[#fbecef]'], [class~='bg-[#fff9f9]'], [class~='bg-[#fff5f5]'], [class~='bg-[#fbe6e7]']) { background-color: #3b2635; }
+  [data-theme='dark'] :is([class*='bg-[linear-gradient(105deg'], [class*='bg-[linear-gradient(110deg']) { background-image: linear-gradient(110deg, #22263a, #3d293a); border-color: #644653; }
+  [data-theme='dark'] :is([class~='text-brand']:not(.bg-brand), [class~='text-[#a72530]'], [class~='text-[#a4212c]'], [class~='text-[#a32a36]'], [class~='text-[#9c2933]'], [class~='text-[#9d2732]'], [class~='text-[#9d212b]'], [class~='hover:text-brand']:hover) { color: #ffadb4; }
+  [data-theme='dark'] [class~='text-[#495a70]'] { color: var(--color-muted); }
+  [data-theme='dark'] :is([class~='border-[#ecc6c9]'], [class~='border-[#f0d5d7]']) { border-color: #785762; }
+  [data-theme='dark'] :is([class~='bg-[#edf2ff]'], [class~='bg-[#eef2ff]']) { background-color: #293861; color: #c7d6ff; }
+  [data-theme='dark'] :is([class~='bg-[#fff3df]'], [class~='bg-[#fff2e3]']) { background-color: #3e3022; color: #ffd19b; }
+  [data-theme='dark'] :is([class~='bg-[#e8f6ee]'], [class~='bg-[#e8f6ef]'], [class~='text-[#176044]']) { background-color: #1f3b34; color: #ade5cc; }
+  [data-theme='dark'] [class~='bg-[#f2edfc]'] { background-color: #392e51; color: #ddcdff; }
+  [data-theme='dark'] [class~='bg-[#eef1f5]'] { background-color: #2b394f; color: #dbe6f7; }
+  [data-theme='dark'] :is([class~='focus-visible:outline-brand']:focus-visible, [class~='border-brand']) { border-color: #ed8794; outline-color: #ed8794; }
+}

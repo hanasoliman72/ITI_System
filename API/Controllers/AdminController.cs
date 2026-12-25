@@ -23,6 +23,7 @@ public class AdminController(ITIContext db) : ControllerBase
     [HttpDelete("departments/{id}")] public Task<IActionResult> DelDept(int id) => Run("SP_DeleteDepartment", new { DeptID = id });
     [HttpPost("department-branches")] public Task<IActionResult> Link(DeptBranchDto d) => Run("SP_InsertDepartment_Branch", d);
     [HttpDelete("department-branches")] public Task<IActionResult> Unlink(DeptBranchDto d) => Run("SP_DeleteDepartment_Branch", d);
+    [HttpGet("department-branches")] public async Task<IActionResult> Links() => Ok(await db.DepartmentBranches.Select(x => new { x.DeptId, x.BranchId }).ToListAsync());
 
     [HttpGet("courses")] public async Task<IActionResult> Courses() => Ok(await db.Courses.Select(c => new { c.CourseId, c.Name, c.Description, c.DurationHours, c.MaxDegree, c.MinDegree }).ToListAsync());
     [HttpPost("courses")] public Task<IActionResult> AddCourse(CourseDto d) => Run("SP_InsertCourse", d);

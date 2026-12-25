@@ -8,6 +8,8 @@ using Microsoft.EntityFrameworkCore;
 using Test_ITI.Data;
 using Test_ITI.DTOs;
 using Test_ITI.Models;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Test_ITI.Controllers;
 
@@ -25,24 +27,44 @@ public class AuthController(ITIContext db, IConfiguration config) : ControllerBa
     public async Task<IActionResult> Instructor(LoginDto d)
     {
         var u = await db.Instructors.FirstOrDefaultAsync(x => x.Email == d.Email);
-        return u != null && Valid(u.HashPassword, d.Password) ? await SignIn(u.InstructorId, "Instructor") : Unauthorized();
+        if (u == null || !Valid(u.HashPassword, d.Password)) return Unauthorized();
+
+        if (IsSha256(u.HashPassword, d.Password))   // upgrade the old hash
+        {
+            u.HashPassword = Hasher.HashPassword(new(), d.Password);
+            await db.SaveChangesAsync();
+        }
+        return await SignIn(u.InstructorId, "Instructor");
     }
 
     [HttpPost("student/login")]
     public async Task<IActionResult> Student(LoginDto d)
     {
         var u = await db.Students.FirstOrDefaultAsync(x => x.Email == d.Email);
-        return u != null && Valid(u.HashPassword, d.Password) ? await SignIn(u.StudentId, "Student") : Unauthorized();
+        if (u == null || !Valid(u.HashPassword, d.Password)) return Unauthorized();
+
+        if (IsSha256(u.HashPassword, d.Password))   // upgrade the old hash
+        {
+            u.HashPassword = Hasher.HashPassword(new(), d.Password);
+            await db.SaveChangesAsync();
+        }
+        return await SignIn(u.StudentId, "Student");
+    }
+
+    // matches CONVERT(VARCHAR(255), HASHBYTES('SHA2_256', ...), 2)
+    static bool IsSha256(string hash, string password) =>
+        hash.Equals(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(password))),
+            StringComparison.OrdinalIgnoreCase);
+
+    static bool Valid(string hash, string password)
+    {
+        if (IsSha256(hash, password)) return true;
+        try { return Hasher.VerifyHashedPassword(new(), hash, password) != PasswordVerificationResult.Failed; }
+        catch (FormatException) { return false; }
     }
 
     [HttpPost("logout")]
     public async Task<IActionResult> Logout() { await HttpContext.SignOutAsync(); return NoContent(); }
-
-    static bool Valid(string hash, string password)
-    {
-        try { return Hasher.VerifyHashedPassword(new(), hash, password) != PasswordVerificationResult.Failed; }
-        catch (FormatException) { return false; } // old rows that are not real hashes
-    }
 
     async Task<IActionResult> SignIn(int id, string role)
     {
