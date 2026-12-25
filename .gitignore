@@ -1,8 +1,22 @@
 # Visual Studio
 .vs/
+*.user
+*.suo
 
-# .NET generated files
-bin/
-obj/
+# .NET build outputs
+**/bin/
+**/obj/
 
+# Visual Studio cache
+**/.vs/
+
+# Logs
+*.log
+
+# Environment and secrets
+.env
 appsettings.Development.json
+
+# OS files
+.DS_Store
+Thumbs.db
