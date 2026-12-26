@@ -69,6 +69,11 @@ public class ExamController(ITIContext db) : ControllerBase
         answers.Columns.Add("ChoiceNumber", typeof(int));
         foreach (var a in d.Answers) answers.Rows.Add(a.QuestionID, (object?)a.ChoiceNumber ?? DBNull.Value);
         await db.Proc("SP_ExamAnswer", new { ExamID = examId, StudentID = UserId, Answers = answers });
+
+        var id = UserId;
+        await db.Database.SqlQuery<ExamResultDto>(
+            $"EXEC dbo.SP_ExamCorrection @StudentID={id}, @ExamID={examId}"
+        ).ToListAsync();
         return NoContent();
     }
 
