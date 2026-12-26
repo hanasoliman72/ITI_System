@@ -16,7 +16,7 @@ export async function loadData(role: Role): Promise<Data> {
     enrollments: base.enrollments.map((e: any) => ({ ...e, grade: e.grade.replace(/[,٫]/, '.') })),
     assignments: base.assignments.map((a: any) => { const [, branch, dept] = a.id.split('-'); return { ...a, branch, dept } }),
     results: extra.results,
-    exams: extra.exams.map((e: any) => ({ ...e, date: day(e.date), start: e.date, questions: [] })),
+    exams: extra.exams.map((e: any) => ({ ...e, date: new Date(e.date).toLocaleDateString('en-CA'), start: e.date, questions: [] })),
     questions: extra.questions.map((q: any) => ({ ...q, type: q.type === 'TF' ? 'True/False' : 'MCQ' })),
   }
   if (role === 'Student') {
