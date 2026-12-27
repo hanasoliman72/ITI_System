@@ -15,7 +15,7 @@ export function StudentDashboard({ data, student, firstName, go, openCourse }: P
   const possible = results.reduce((sum, r) => sum + (data.exams.find(e => e.id === r.exam)?.total ?? 0), 0)
   const items = [
     { title: 'Enrolled Courses', value: enrolled.length, icon: 'book', note: 'Currently enrolled' },
-    { title: 'Upcoming Exams', value: upcoming.length, icon: 'calendar', note: 'Scheduled or open' },
+    // { title: 'Upcoming Exams', value: upcoming.length, icon: 'calendar', note: 'Scheduled or open' },
     { title: 'Completed Exams', value: results.length, icon: 'check', note: 'Successfully submitted' },
     { title: 'Academic Performance', value: possible ? scorePct(earned, possible) : '—', icon: 'trend', note: 'Overall exam average' },
   ]
@@ -30,15 +30,15 @@ export function StudentDashboard({ data, student, firstName, go, openCourse }: P
       </div>
     </div>
     <div className="grid gap-3"><h2 className="text-[19px] font-bold tracking-tight text-ink">Academic Overview</h2><Stats items={items} /></div>
-    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+    <div className="grid gap-5">
       <div className={`${card} min-w-0`}>
         <SectionHead title="My Courses" sub="Your current course enrollments" action="View all courses" onClick={() => go('My Courses')} />
         <Table headers={['Course', 'Instructor', 'Grade', '']} rows={enrolled.map((n, i) => ({ id: n.id, cells: [<CourseMark name={courseName(data, n.course)} code={data.courses.find(c => c.id === n.course)?.code ?? ''} index={i} />, <span className="text-muted">{instructorFor(data, n.course)}</span>, n.grade ? <Badge tone="green">{n.grade}</Badge> : '—', <Button aria-label={`Open ${courseName(data, n.course)}`} kind="ghost" className="w-11 px-0" onClick={() => openCourse(n.course)}><Icon name="right" size={17} /></Button>] }))} empty="You are not enrolled in any courses yet." />
       </div>
-      <div className={`${card} min-w-0`}>
+      {/* <div className={`${card} min-w-0`}>
         <SectionHead title="Upcoming Exams" sub="Plan ahead for your next assessments" action="View all" onClick={() => go('Available Exams')} />
         {upcoming.length ? <div className="divide-y divide-line border-t border-line px-5">{upcoming.slice(0, 3).map(e => <div key={e.id} className="flex items-center gap-3 py-4"><div className="grid size-11 shrink-0 content-center rounded-lg bg-[#fbecef] text-center text-[#a32a36]"><span className="text-xs font-bold uppercase leading-3">{displayDate(e.date, { month: 'short' })}</span><span className="text-lg leading-5 font-extrabold">{displayDate(e.date, { day: 'numeric' })}</span></div><div className="min-w-0 grow"><p className="font-semibold text-ink">{e.name}</p><p className="mt-1 flex items-center gap-1 text-muted"><Icon name="clock" size={14} /> {e.duration} min</p></div><Badge tone={isOpen(e) ? 'green' : 'orange'}>{isOpen(e) ? 'Open now' : 'Scheduled'}</Badge></div>)}</div> : <Empty text="No upcoming exams." />}
-      </div>
+      </div> */}
     </div>
     <div className={card}><SectionHead title="Latest Results" sub="Marks from your most recent assessments" action="View all results" onClick={() => go('My Results')} /><ResultTable data={data} student={student} limit={3} /></div>
   </div>

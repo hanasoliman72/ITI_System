@@ -1,6 +1,9 @@
 
+import itiLogo from '../assets/iti-logo.png'
+
 export function Logo({ mini = false }: { mini?: boolean }) {
-  return <div className="flex min-w-0 items-center gap-3"><div className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-brand text-lg font-extrabold tracking-[-.09em] text-white">ITI</div>{!mini && <div><div className="text-[17px] leading-tight font-extrabold tracking-tight text-ink">ITI System</div><div className="mt-0.5 text-sm leading-tight text-muted">Academic Portal</div></div>}</div>
+  return <img src={mini ? '/iti-icon.png' : itiLogo} alt="ITI logo"
+    className={`rounded-md bg-white p-1 object-contain ${mini ? 'size-10' : 'h-14 w-auto max-w-[180px]'}`} />
 }
 
 export function Avatar({ name, size = 'size-9' }: { name: string; size?: string }) {

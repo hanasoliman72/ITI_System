@@ -10,7 +10,7 @@ export function Title({ title, sub }: { title: string; sub: string }) {
 }
 
 export function Stats({ items }: { items: { title: string; value: string | number; icon: string; note: string }[] }) {
-  return <div className="grid grid-cols-1 gap-3 min-[450px]:grid-cols-2 xl:grid-cols-4 xl:gap-4">{items.map((v, i) => <div key={v.title} className={`${card} p-4 sm:p-[18px]`}><div className="flex items-center gap-3"><div className={`flex size-10 shrink-0 items-center justify-center rounded-[10px] ${colorSets[i % colorSets.length]}`}><Icon name={v.icon} size={19} /></div><span className="font-medium text-muted">{v.title}</span></div><div className="mt-3 text-[29px] leading-none font-extrabold tracking-tight text-ink">{v.value}</div><p className="mt-2 text-muted">{v.note}</p></div>)}</div>
+  return <div className={`grid grid-cols-1 gap-3 xl:gap-4 ${items.length === 3 ? 'md:grid-cols-3' : 'min-[450px]:grid-cols-2 xl:grid-cols-4'}`}>{items.map((v, i) => <div key={v.title} className={`${card} p-4 sm:p-[18px]`}><div className="flex items-center gap-3"><div className={`flex size-10 shrink-0 items-center justify-center rounded-[10px] ${colorSets[i % colorSets.length]}`}><Icon name={v.icon} size={19} /></div><span className="font-medium text-muted">{v.title}</span></div><div className="mt-3 text-[29px] leading-none font-extrabold tracking-tight text-ink">{v.value}</div><p className="mt-2 text-muted">{v.note}</p></div>)}</div>
 }
 
 export function SectionHead({ title, sub, action, onClick }: { title: string; sub?: string; action?: string; onClick?: () => void }) {
