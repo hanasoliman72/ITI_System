@@ -6,9 +6,11 @@ import { Stats, SectionHead, CourseMark } from '../../components/layout'
 import { ResultTable } from './Results'
 import { type Props, studentResults, instructorFor, courseName, scorePct } from '../shared/academics'
 import { dateOffset, displayDate } from '../../types'
+import { StatusBadge } from './StatusBadge'
 
 export function StudentDashboard({ data, student, firstName, go, openCourse }: Props & { firstName: string; go: (page: string) => void; openCourse: (id: string) => void }) {
   const enrolled = data.enrollments.filter(n => n.student === student)
+  const latest = [...enrolled].sort((a, b) => Number(b.course) - Number(a.course)).slice(0, 3)
   const results = studentResults(data, student)
   const upcoming = data.exams.filter(e => enrolled.some(n => n.course === e.course) && !results.some(r => r.exam === e.id) && examEnd(e) > Date.now()).sort((a, b) => a.date.localeCompare(b.date))
   const earned = results.reduce((sum, r) => sum + r.score, 0)
@@ -33,7 +35,7 @@ export function StudentDashboard({ data, student, firstName, go, openCourse }: P
     <div className="grid gap-5">
       <div className={`${card} min-w-0`}>
         <SectionHead title="My Courses" sub="Your current course enrollments" action="View all courses" onClick={() => go('My Courses')} />
-        <Table headers={['Course', 'Instructor', 'Grade', '']} rows={enrolled.map((n, i) => ({ id: n.id, cells: [<CourseMark name={courseName(data, n.course)} code={data.courses.find(c => c.id === n.course)?.code ?? ''} index={i} />, <span className="text-muted">{instructorFor(data, n.course)}</span>, n.grade ? <Badge tone="green">{n.grade}</Badge> : '—', <Button aria-label={`Open ${courseName(data, n.course)}`} kind="ghost" className="w-11 px-0" onClick={() => openCourse(n.course)}><Icon name="right" size={17} /></Button>] }))} empty="You are not enrolled in any courses yet." />
+        <Table headers={['Course', 'Instructor', 'Grade', 'Status']} rows={latest.map((n, i) => ({ id: n.id, cells: [<CourseMark name={courseName(data, n.course)} code={data.courses.find(c => c.id === n.course)?.code ?? ''} index={i} />, <span className="text-muted">{instructorFor(data, n.course)}</span>, n.grade ? <Badge tone="green">{n.grade}</Badge> : '—', n.grade ? <StatusBadge value={Number(n.grade)} min={data.courses.find(c => c.id === n.course)?.minDegree} /> : '—'] }))} empty="You are not enrolled in any courses yet." />
       </div>
       {/* <div className={`${card} min-w-0`}>
         <SectionHead title="Upcoming Exams" sub="Plan ahead for your next assessments" action="View all" onClick={() => go('Available Exams')} />

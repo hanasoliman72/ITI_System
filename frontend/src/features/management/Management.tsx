@@ -1,3 +1,4 @@
+import { StatusBadge } from '../student/StatusBadge'
 import { ExamBuilder } from './ExamBuilder'
 import type * as React from 'react'
 import { message } from '../../api/client'
@@ -5,7 +6,7 @@ import { saveRecord, deleteRecord, type Collection } from '../../api/records'
 import { Icon } from '../../components/icons'
 import { control, card, Button, Badge, Field, Select, Modal, Table } from '../../components/ui'
 import { type Role, genders, personName, type Question, type Data, displayDate, validPassword } from '../../types'
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type KeyboardEvent } from 'react'
 
 export type Option = { value: string; label: string }
 
@@ -29,12 +30,18 @@ export const salaryFormat = new Intl.NumberFormat('en-EG', { style: 'currency', 
 
 export function FormField({ spec, value, change }: { spec: FieldSpec; value: string; change: (s: string) => void }) {
   const shared = { value, onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => change(e.target.value), required: !spec.optional }
-  return <Field label={spec.label}>{spec.options ? <Select items={spec.options} placeholder={`Select ${spec.label.toLowerCase()}`} {...shared} /> : spec.type === 'textarea' ? <textarea className={control} rows={3} maxLength={800} {...shared} /> : <input className={`${control} min-w-0`} type={spec.type ?? 'text'} maxLength={spec.autoComplete ? 80 : 160} min={spec.min} step={spec.step} autoComplete={spec.autoComplete} {...shared} />}</Field>
+  // يمنع كتابة السالب والصيغة الأسية، ويمنع الكسور في الأعداد الصحيحة
+  const blockKeys = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (spec.type !== 'number') return
+    const blocked = spec.step === '1' ? ['-', '+', 'e', 'E', '.'] : ['-', '+', 'e', 'E']
+    if (blocked.includes(e.key)) e.preventDefault()
+  }
+  return <Field label={spec.label}>{spec.options ? <Select items={spec.options} placeholder={`Select ${spec.label.toLowerCase()}`} {...shared} /> : spec.type === 'textarea' ? <textarea className={control} rows={3} maxLength={800} {...shared} /> : <input className={`${control} min-w-0`} type={spec.type ?? 'text'} maxLength={spec.autoComplete ? 80 : 160} min={spec.min} step={spec.step} autoComplete={spec.autoComplete} onKeyDown={blockKeys} {...shared} />}</Field>
 }
 
-export type ManageProps = { kind: Collection; data: Data; reload: () => Promise<void>; role: Role; scope: string[]; courseFilter?: string; grades?: boolean; onTopics?: (id: string) => void }
+export type ManageProps = { kind: Collection; data: Data; reload: () => Promise<void>; role: Role; scope: string[]; courseFilter?: string; grades?: boolean; onTopics?: (id: string) => void; onResults?: (id: string) => void }
 
-export function Management({ kind, data, reload, role, scope, courseFilter = '', grades = false, onTopics }: ManageProps) {
+export function Management({ kind, data, reload, role, scope, courseFilter = '', grades = false, onTopics, onResults }: ManageProps) {
   const [query, setQuery] = useState('')
   const [filters, setFilters] = useState<Record<string, string>>({ course: courseFilter })
   const [edit, setEdit] = useState<Row | null>(null)
@@ -53,6 +60,7 @@ export function Management({ kind, data, reload, role, scope, courseFilter = '',
   const course = data.courses.find(c => c.id === values.course)
   const branchOpts = values.dept && kind !== 'pairs' && kind !== 'assignments' ? bOpts.filter(b => data.pairs.some(p => p.dept === values.dept && p.branch === b.value)) : bOpts
   const text_ = (key: string, label: string, optional = false, type = 'text'): FieldSpec => ({ key, label, optional, type })
+  const num = (key: string, label: string, min = '0', step = '1', optional = false): FieldSpec => ({ key, label, type: 'number', min, step, optional })
   const courseField = { key: 'course', label: 'Course', options: cOpts }
   const pairFields = [{ key: 'dept', label: 'Department', options: dOpts }, { key: 'branch', label: 'Branch', options: branchOpts }]
   const choices = values.type === 'True/False' ? ['True', 'False'] : [values.option0, values.option1, values.option2, values.option3].map(v => v ?? '')
@@ -66,17 +74,17 @@ export function Management({ kind, data, reload, role, scope, courseFilter = '',
   ]
   const specs: Record<Collection, FieldSpec[]> = {
     students: [...personFields, text_('phone', 'Phone', true), text_('address', 'Address', true), text_('faculty', 'Faculty', true), text_('birthDate', 'Birth date', true, 'date')],
-    instructors: [...personFields, text_('phone', 'Phone', true), text_('degree', 'Degree', true), { key: 'salary', label: 'Salary (EGP)', type: 'number', min: '0', step: '0.01' }, text_('hireDate', 'Hire date', true, 'date')],
+    instructors: [...personFields, text_('phone', 'Phone', true), text_('degree', 'Degree', true), num('salary', 'Salary (EGP)', '0', '0.01'), text_('hireDate', 'Hire date', true, 'date')],
     departments: [text_('name', 'Department name'), text_('description', 'Description', true)],
     branches: [text_('name', 'Branch name'), text_('location', 'Location', true), text_('phone', 'Phone', true)],
     pairs: pairFields,
-    courses: [text_('name', 'Course name'), text_('description', 'Description', true, 'textarea'), text_('durationHours', 'Duration (hours)', false, 'number'), text_('maxDegree', 'Maximum degree', false, 'number'), text_('minDegree', 'Minimum degree', false, 'number')],
+    courses: [text_('name', 'Course name'), text_('description', 'Description', true, 'textarea'), num('durationHours', 'Duration (hours)', '1'), num('maxDegree', 'Maximum degree', '1'), num('minDegree', 'Minimum degree')],
     topics: [courseField, text_('name', 'Topic name')],
-    questions: [courseField, { key: 'type', label: 'Question type', options: ['MCQ', 'True/False'].map(value => ({ value, label: value })) }, text_('text', 'Question', false, 'textarea'), text_('mark', 'Mark', false, 'number'),
+    questions: [courseField, { key: 'type', label: 'Question type', options: ['MCQ', 'True/False'].map(value => ({ value, label: value })) }, text_('text', 'Question', false, 'textarea'), num('mark', 'Mark', '1'),
       ...(values.type === 'MCQ' ? choices.map((_, i) => text_(`option${i}`, `Choice ${i + 1}`)) : []),
       ...(values.type ? [{ key: 'correct', label: 'Correct answer', options: choices.map((s, i) => ({ value: String(i), label: s.trim() || `Choice ${i + 1}` })) }] : [])],
     exams: [courseField, text_('date', 'Date and time', false, 'datetime-local'), text_('duration', 'Duration (minutes)', false, 'number'), text_('mcq', 'MCQ questions', false, 'number'), text_('tf', 'True/False questions', false, 'number')],
-    enrollments: [...(grades ? [] : [courseField, { key: 'student', label: 'Student', options: data.students.map(p => ({ value: p.id, label: personName(p) })) }]), text_('grade', 'Grade', true, 'number')],
+    enrollments: [courseField, { key: 'student', label: 'Student', options: data.students.map(p => ({ value: p.id, label: personName(p) })) }],
     assignments: [courseField, { key: 'instructor', label: 'Instructor', options: data.instructors.map(p => ({ value: p.id, label: personName(p) })) }, ...pairFields],
   }
   const records = (data[kind] as Row[]).filter(r => role === 'Admin' || !r.course || scope.includes(get(r, 'course')))
@@ -109,7 +117,8 @@ export function Management({ kind, data, reload, role, scope, courseFilter = '',
     topics: [['Topic', r => bold(get(r, 'name'))], ['Course', courseCell]],
     questions: [['Question', r => bold(get(r, 'text'))], ['Course', courseCell], ['Type', r => <Badge tone="blue">{get(r, 'type')}</Badge>], ['Correct answer', r => (r as Question).options[(r as Question).correct]]],
     exams: [['Exam', r => bold(get(r, 'name'))], ['Course', courseCell], ['Date', r => displayDate(get(r, 'date'))], ['Duration', r => `${r.duration} min`], ['Total mark', r => get(r, 'total')], ['Questions', r => get(r, 'questionCount')]],
-    enrollments: [['Student', r => bold(name('students', get(r, 'student')))], ['Course', courseCell], ...(grades ? [] : [['Department', deptCell], ['Branch', branchCell]] as [string, (r: Row) => ReactNode][]), ['Grade', r => r.grade ? <Badge tone="green">{get(r, 'grade')}</Badge> : 'Not graded']],
+    enrollments: [['Student', r => bold(name('students', get(r, 'student')))], ['Course', courseCell], ...(grades ? [] : [['Department', deptCell], ['Branch', branchCell]] as [string, (r: Row) => ReactNode][]), ['Grade', r => r.grade ? <Badge tone="green">{get(r, 'grade')}</Badge> : 'Not graded'],
+      ['Status', r => r.grade ? <StatusBadge value={Number(r.grade)} min={data.courses.find(c => c.id === r.course)?.minDegree} /> : '—']],
     assignments: [['Instructor', r => bold(name('instructors', get(r, 'instructor')))], ['Course', courseCell], ['Department', deptCell], ['Branch', branchCell]],
   }
   function open(row: Row) {
@@ -123,19 +132,34 @@ export function Management({ kind, data, reload, role, scope, courseFilter = '',
     setSaving(true); setError('')
     try { await task(); await reload(); done() } catch (x) { setError(message(x)) } finally { setSaving(false) }
   }
+  function validateNumbers() {
+    for (const f of specs[kind]) {
+      const v = (values[f.key] ?? '').trim()
+      if (f.type !== 'number' || v === '') continue
+      const n = Number(v)
+      const min = Number(f.min ?? 0)
+      if (!Number.isFinite(n) || n < min) return `${f.label} must be at least ${min}.`
+      if (f.step === '1' && !Number.isInteger(n)) return `${f.label} must be a whole number.`
+    }
+    if (kind === 'courses' && Number(values.minDegree) > Number(values.maxDegree)) return 'Minimum degree cannot exceed maximum degree.'
+    return ''
+  }
   function save(e: FormEvent) {
     e.preventDefault()
     if (!edit) return
+    const numberError = validateNumbers()
+    if (numberError) { setError(numberError); return }
     for (const f of specs[kind]) if (!f.optional && !(values[f.key] ?? '').trim()) { setError(`${f.label} is required.`); return }
     if (kind === 'questions' && (new Set(choices.map(v => v.trim().toLowerCase())).size !== choices.length || choices.some(v => !v.trim()))) { setError('Enter distinct, non-empty choices.'); return }
     if (needsPassword && !validPassword(values.password ?? '')) { setError('Use at least 8 characters, including a letter and a number.'); return }
     run(() => saveRecord(kind, edit.id, values, data), () => setEdit(null))
   }
   function confirmDelete() { if (remove) run(() => deleteRecord(kind, remove), () => setRemove(null)) }
-  const editable = ['students', 'instructors', 'departments', 'branches', 'courses', 'topics', 'enrollments'].includes(kind)
+  const editable = ['students', 'instructors', 'departments', 'branches', 'courses', 'topics'].includes(kind)
   const actions = (r: Row) => <div className="flex flex-wrap items-center justify-end gap-0.5 sm:justify-start">
     {kind === 'courses' && onTopics && <Button kind="ghost" onClick={() => onTopics(r.id)}>Topics</Button>}
-    {editable && <Button kind="ghost" aria-label={grades ? 'Edit grade' : `Edit ${labels[kind]}`} className="w-11 px-0" onClick={() => open(r)}><Icon name="edit" size={17} /></Button>}
+    {kind === 'exams' && onResults && <Button kind="ghost" onClick={() => onResults(r.id)}>View results</Button>}
+    {(editable || (kind === 'enrollments' && !grades && !r.grade)) && <Button kind="ghost" aria-label={grades ? 'Edit grade' : `Edit ${labels[kind]}`} className="w-11 px-0" onClick={() => open(r)}><Icon name="edit" size={17} /></Button>}
     {!grades && <Button kind="ghost" aria-label={`Delete ${labels[kind]}`} className="w-11 px-0 hover:text-brand" onClick={() => { setError(''); setRemove(r) }}><Icon name="trash" size={17} /></Button>}
   </div>
   return <>
@@ -145,7 +169,7 @@ export function Management({ kind, data, reload, role, scope, courseFilter = '',
         {filterFields.map(f => <div key={f.key} className="min-w-36 flex-1 sm:flex-none"><Select items={f.options ?? []} aria-label={`Filter by ${f.label.toLowerCase()}`} placeholder={`All ${f.label.toLowerCase()}${f.key === 'branch' ? 'es' : 's'}`} value={filters[f.key] ?? ''} onChange={e => setFilters({ ...filters, [f.key]: e.target.value })} /></div>)}
         {!grades && <Button kind="primary" className="sm:ml-auto" onClick={() => kind === 'exams' ? setBuilder(true) : open({ id: '' })}><Icon name="plus" size={17} />{kind === 'exams' ? 'Create exam' : `Add ${labels[kind]}`}</Button>}
       </div>
-      <div className="overflow-x-auto"><Table headers={[...cols[kind].map(([h]) => h), 'Actions']} rows={visible.map(r => ({ id: r.id, cells: [...cols[kind].map(([, cell]) => cell(r)), actions(r)] }))} /></div>
+      <div className="overflow-x-auto"><Table headers={[...cols[kind].map(([h]) => h), ...(grades ? [] : ['Actions'])]} rows={visible.map(r => ({ id: r.id, cells: [...cols[kind].map(([, cell]) => cell(r)), ...(grades ? [] : [actions(r)])] }))} /></div>
       <p className="border-t border-line px-5 py-3 text-muted">{visible.length} of {records.length} records</p>
     </div>
     {edit && <Modal title={grades ? 'Edit student grade' : `${edit.id ? 'Edit' : 'Add'} ${labels[kind]}`} onClose={() => { if (!saving) setEdit(null) }}>

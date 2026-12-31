@@ -3,7 +3,7 @@ import { type Role } from './types'
 export const nav: Record<Role, [string, string][]> = {
   Student: [['Dashboard', 'dashboard'], ['My Courses', 'book'], ['Available Exams', 'file'], ['My Results', 'chart']],
   Instructor: [['Dashboard', 'dashboard'], ['My Courses', 'book'], ['Topics', 'layers'], ['Question Bank', 'question'], ['Exams', 'file'], ['Student Grades', 'chart']],
-  Admin: [['Dashboard', 'dashboard'], ['Students', 'users'], ['Instructors', 'user'], ['Departments & Branches', 'building'], ['Courses', 'book'], ['Instructor Assignments', 'link'], ['Student Enrollment', 'check'], ['Exam Insights', 'chart']],
+  Admin: [['Dashboard', 'dashboard'], ['Students', 'users'], ['Instructors', 'user'], ['Departments & Branches', 'building'], ['Courses', 'book'], ['Instructor Assignments', 'link'], ['Student Course Enrollment', 'check'], ['Exam Insights', 'chart']],
 }
 
 export const descriptions: Record<string, string> = {
@@ -13,14 +13,14 @@ export const descriptions: Record<string, string> = {
   Topics: 'Create and organize the learning topics for your courses.',
   'Question Bank': 'Build a reusable library of multiple-choice and true/false questions.',
   Exams: 'Build and publish assessments for students in your assigned courses.',
-  'Student Grades': 'Enter or update academic grades for enrolled students.',
+  'Student Grades': 'View academic grades for enrolled students.',
   'Instructor Assignments': 'Assign instructors to courses in matching departments and branches.',
-  'Student Enrollment': 'Enroll students in courses in their department and branch.',
+  'Student Course Enrollment': 'Enroll students in courses in their department and branch.',
 }
 
 export const management = {
   Students: 'students', Instructors: 'instructors', Courses: 'courses', Topics: 'topics', 'Question Bank': 'questions', Exams: 'exams',
-  'Student Grades': 'enrollments', 'Instructor Assignments': 'assignments', 'Student Enrollment': 'enrollments',
+  'Student Grades': 'enrollments', 'Instructor Assignments': 'assignments', 'Student Course Enrollment': 'enrollments',
 } as const
 
 export const keyFor = (page: string) => page.toLowerCase().replace(' & ', '-').replaceAll(' ', '-')

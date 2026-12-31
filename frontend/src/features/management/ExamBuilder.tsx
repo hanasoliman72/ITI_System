@@ -31,7 +31,8 @@ export function ExamBuilder({ data, scope, onClose, onSaved }: { data: Data; sco
     if (close) onClose(); else setDraft(null)
   })
   const input = (key: 'date' | 'duration' | 'mcq' | 'tf', label: string, type = 'number') =>
-    <Field label={label}><input className={control} type={type} min={key === 'duration' ? 1 : 0} required value={v[key]} onChange={e => setV({ ...v, [key]: e.target.value })} /></Field>
+    <Field label={label}><input className={control} type={type} min={key === 'duration' ? 1 : 0} required value={v[key]} step={type === 'number' ? 1 : undefined}
+      onKeyDown={e => { if (type === 'number' && ['-', '+', 'e', 'E', '.'].includes(e.key)) e.preventDefault() }} onChange={e => setV({ ...v, [key]: e.target.value })} /></Field>
   return <Modal title={draft ? 'Exam published' : 'Create exam'} onClose={() => { if (busy) return; if (draft) publish(); else onClose() }}>
     {!draft ? <form className="grid gap-4" onSubmit={next}>
       <Field label="Course"><Select placeholder="Select course" required items={data.courses.filter(c => scope.includes(c.id)).map(c => ({ value: c.id, label: c.name }))} value={v.course} onChange={e => setV({ ...v, course: e.target.value })} /></Field>

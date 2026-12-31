@@ -11,17 +11,17 @@
       <am:Name>MSRB</am:Name>
       <am:Version>15.1.30001.02</am:Version>
     </am:UpdatedBy>
-    <am:LastModifiedTimestamp>2026-12-20T15:31:02.9493101Z</am:LastModifiedTimestamp>
+    <am:LastModifiedTimestamp>2026-12-31T11:05:59.3437657Z</am:LastModifiedTimestamp>
   </am:AuthoringMetadata>
   <df:DefaultFontFamily>Segoe UI</df:DefaultFontFamily>
   <AutoRefresh>0</AutoRefresh>
   <DataSources>
     <DataSource Name="report4">
-      <rd:SecurityType>DataBase</rd:SecurityType>
+      <rd:SecurityType>Integrated</rd:SecurityType>
       <ConnectionProperties>
         <DataProvider>SQL</DataProvider>
-        <ConnectString>Data Source=db89261.public.databaseasp.net;Initial Catalog=db89261;MultipleActiveResultSets=True;Encrypt=True;TrustServerCertificate=True</ConnectString>
-        <Prompt>Specify a user name and password for data source report4:</Prompt>
+        <ConnectString>Data Source=DESKTOP-HANA\SQLEXPRESS;Initial Catalog=db89261;TrustServerCertificate=True</ConnectString>
+        <IntegratedSecurity>true</IntegratedSecurity>
       </ConnectionProperties>
       <rd:DataSourceID>958937b6-57cb-4de1-a75b-81f46412e665</rd:DataSourceID>
     </DataSource>

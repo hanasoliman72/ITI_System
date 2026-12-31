@@ -4,6 +4,7 @@ import { colorSets, Title, SectionHead, CourseMark } from '../../components/layo
 import { type Props, instructorFor } from '../shared/academics'
 import { type Course, type Data } from '../../types'
 import { useState } from 'react'
+import { StatusBadge } from './StatusBadge'
 
 export function StudentCourses({ data, student, selected, openCourse }: Props & { selected: string; openCourse: (id: string) => void }) {
   const [search, setSearch] = useState('')
@@ -11,8 +12,11 @@ export function StudentCourses({ data, student, selected, openCourse }: Props & 
   const details = data.courses.find(c => c.id === selected && enrolled.some(e => e.course === c.id))
   if (details) return <CourseDetail data={data} course={details} back={() => openCourse('')} />
   const visible = data.courses.filter(c => enrolled.some(e => e.course === c.id) && `${c.name} ${c.code} ${instructorFor(data, c.id)}`.toLowerCase().includes(search.toLowerCase().trim()))
-  return <><Title title="My Courses" sub="Browse your enrollments and explore course topics." /><input className={`${control} mb-4 max-w-sm`} aria-label="Search courses" placeholder="Search courses…" value={search} onChange={e => setSearch(e.target.value)} />
-    {visible.length ? <div className="grid gap-4 md:grid-cols-2">{visible.map((c, i) => <div key={c.id} className={`${card} grid gap-4 p-5`}><CourseMark name={c.name} code={c.code} index={i} /><p className="text-muted">{c.description}</p><div className="flex flex-wrap items-center justify-between gap-2 text-muted"><span>{instructorFor(data, c.id)}</span><Badge tone="green">{enrolled.find(n => n.course === c.id)?.grade || 'Not graded'}</Badge></div><Button onClick={() => openCourse(c.id)}>View course topics <Icon name="arrow" size={16} /></Button></div>)}</div> : <div className={card}><Empty text="No courses to show." /></div>}
+  return <><Title title="Grades" sub="Browse your enrollments." /><input className={`${control} mb-4 max-w-sm`} aria-label="Search courses" placeholder="Search courses…" value={search} onChange={e => setSearch(e.target.value)} />
+    {visible.length ? <div className="grid gap-4 md:grid-cols-2">{visible.map((c, i) => <div key={c.id} className={`${card} grid gap-4 p-5`}><CourseMark name={c.name} code={c.code} index={i} /><p className="text-muted">{c.description}</p><div className="flex flex-wrap items-center justify-between gap-2 text-muted"><span>{instructorFor(data, c.id)}</span><span className="flex gap-2">
+      <Badge tone="green">{enrolled.find(n => n.course === c.id)?.grade || 'Not graded'}</Badge>
+      {enrolled.find(n => n.course === c.id)?.grade && <StatusBadge value={Number(enrolled.find(n => n.course === c.id)!.grade)} min={c.minDegree} />}
+    </span></div></div>)}</div> : <div className={card}><Empty text="No courses to show." /></div>}
   </>
 }
 

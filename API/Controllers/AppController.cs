@@ -86,9 +86,9 @@ public class AppController(ITIContext db) : ControllerBase
         return NoContent();
     }
 
-    [HttpPut("enrollments/{student}-{course}"), Authorize(Roles = "Admin,Instructor")]
-    public async Task<IActionResult> Grade(int student, int course, EnrollmentInput d) =>
-        await CanManage(course) ? await Run("SP_UpdateEnrollment", new { StudentID = student, CourseID = course, d.Grade }) : Forbid();
+    //[HttpPut("enrollments/{student}-{course}"), Authorize(Roles = "Admin,Instructor")]
+    //public async Task<IActionResult> Grade(int student, int course, EnrollmentInput d) =>
+    //    await CanManage(course) ? await Run("SP_UpdateEnrollment", new { StudentID = student, CourseID = course, d.Grade }) : Forbid();
 
     [HttpDelete("enrollments/{student}-{course}"), Authorize(Roles = "Admin")]
     public Task<IActionResult> Unenroll(int student, int course) => Run("SP_DeleteEnrollment", new { StudentID = student, CourseID = course });

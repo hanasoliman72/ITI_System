@@ -15,7 +15,6 @@
 
 # Environment and secrets
 .env
-appsettings.Development.json
 
 # OS files
 .DS_Store
