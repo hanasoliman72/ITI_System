@@ -283,14 +283,13 @@ The project is organized into the following main areas:
 
 ``` text
 ITI_System/
-│
-├── API/                              # ASP.NET Core Web API (.NET 9)
-├── frontend/                         # React + TypeScript + Vite
-├── Database/                         # SQL Server Database
-│   ├── Diagrams/                     # Database design diagrams
-│   ├── Reports/                      # Microsoft Report Builder and PDF exports
-│   └── ITI_SYSTEM.bak                # SQL Server database backup
-└── Documentation/                    # Project documentation
+├── backend/           	# ASP.NET Core Web API (.NET 9)
+├── frontend/          	# React + TypeScript + Vite
+├── database/          	# SQL Server Database
+│   └── ITI_SYSTEM.bak 	# SQL Server database backup
+└── docs/
+    ├── documentation/ 	# Project documentation
+    └── diagrams/      	# Database design diagrams
 ```
 
 ## Getting Started

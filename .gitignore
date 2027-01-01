@@ -4,17 +4,19 @@
 *.suo
 
 # .NET build outputs
-**/bin/
-**/obj/
+bin/
+obj/
 
-# Visual Studio cache
-**/.vs/
+# Frontend
+node_modules/
+dist/
 
 # Logs
 *.log
 
 # Environment and secrets
 .env
+appsettings.Development.json
 
 # OS files
 .DS_Store

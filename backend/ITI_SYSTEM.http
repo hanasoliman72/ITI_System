@@ -1,0 +1,6 @@
+@ITI_SYSTEM_HostAddress = http://localhost:5141
+
+GET {{ITI_SYSTEM_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -28,13 +28,13 @@ export function StudentDashboard({ data, student, firstName, go, openCourse }: P
         <span className="inline-flex items-center gap-2 rounded-full border border-[#ecc6c9] bg-[#fff9f9] px-2.5 py-1 text-xs font-bold tracking-[.08em] text-[#9c2933]"><span className="size-1.5 rounded-full bg-brand" /> STUDENT PORTAL</span>
         <h1 className="mt-3 text-[29px] leading-tight font-extrabold wrap-anywhere tracking-[-.045em] text-ink sm:text-[36px]">Welcome back, {firstName}!</h1>
         <p className="mt-2 max-w-full leading-6 text-[#495a70] sm:max-w-[58%]">Here’s what’s happening with your courses, exams, and academic progress.</p>
-        <Button kind="primary" className="mt-4" onClick={() => go('My Courses')}>Explore my courses <Icon name="arrow" size={17} /></Button>
+        <Button kind="primary" className="mt-4" onClick={() => go('Grades')}>View my grades <Icon name="arrow" size={17} /></Button>
       </div>
     </div>
     <div className="grid gap-3"><h2 className="text-[19px] font-bold tracking-tight text-ink">Academic Overview</h2><Stats items={items} /></div>
     <div className="grid gap-5">
       <div className={`${card} min-w-0`}>
-        <SectionHead title="My Courses" sub="Your current course enrollments" action="View all courses" onClick={() => go('My Courses')} />
+        <SectionHead title="Grades" sub="Your current course enrollments" action="View all grades" onClick={() => go('Grades')} />
         <Table headers={['Course', 'Instructor', 'Grade', 'Status']} rows={latest.map((n, i) => ({ id: n.id, cells: [<CourseMark name={courseName(data, n.course)} code={data.courses.find(c => c.id === n.course)?.code ?? ''} index={i} />, <span className="text-muted">{instructorFor(data, n.course)}</span>, n.grade ? <Badge tone="green">{n.grade}</Badge> : '—', n.grade ? <StatusBadge value={Number(n.grade)} min={data.courses.find(c => c.id === n.course)?.minDegree} /> : '—'] }))} empty="You are not enrolled in any courses yet." />
       </div>
       {/* <div className={`${card} min-w-0`}>
