@@ -360,9 +360,9 @@ The API requires these configuration values:
 ------------------------------------------------------------------------
 ## Documentation
 
-- [Full Project Documentation](https://github.com/hanasoliman72/ITI_System/tree/main/Documentation/ITI-System-Documentation.pdf)
-- [Database ERD](https://github.com/hanasoliman72/ITI_System/blob/main/Database/Diagrams/ITI-ERD.drawio.png)
-- [Relational Schema](https://github.com/hanasoliman72/ITI_System/blob/main/Database/Diagrams/ITI-Schema.drawio.png)
+- [Full Project Documentation](https://github.com/hanasoliman72/ITI_System/blob/main/docs/ITI-System-Documentation.pdf)
+- [Database ERD](https://github.com/hanasoliman72/ITI_System/blob/main/docs/Diagrams/ITI-ERD.drawio.png)
+- [Relational Schema](https://github.com/hanasoliman72/ITI_System/blob/main/docs/Diagrams/ITI-Schema.drawio.png)
 
 ## Contributors
 
