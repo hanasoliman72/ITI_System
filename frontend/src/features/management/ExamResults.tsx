@@ -1,3 +1,4 @@
+import { StudentAnswers } from './StudentAnswers'
 import { Icon } from '../../components/icons'
 import { card, Button, Empty, Table } from '../../components/ui'
 import { Title, Stats } from '../../components/layout'
@@ -6,7 +7,9 @@ import { courseName, scorePct } from '../shared/academics'
 import { personName, type Data } from '../../types'
 
 export function ExamResults({ data, examId, back }: { data: Data; examId: string; back: () => void }) {
-  const exam = data.exams.find(e => e.id === examId)
+  const [id, studentId] = examId.split('-')
+  if (studentId) return <StudentAnswers examId={id} studentId={studentId} />
+  const exam = data.exams.find(e => e.id === id)
   const backButton = <Button kind="ghost" className="mb-3 px-0" onClick={back}><Icon name="back" size={17} /> Back to exams</Button>
   if (!exam) return <>{backButton}<div className={card}><Empty text="Exam not found." /></div></>
 
@@ -28,10 +31,11 @@ export function ExamResults({ data, examId, back }: { data: Data; examId: string
     <Title title={exam.name} sub={`${courseName(data, exam.course)} · ${new Date(exam.start ?? exam.date).toLocaleString()} · ${exam.total} marks · ${exam.duration} minutes`} />
     <div className="grid gap-5">
       <Stats items={items} />
-      <div className={card}><div className="overflow-x-auto"><Table headers={['Student', 'Mark', 'Percentage', 'Status']} empty="No submissions for this exam yet." rows={results.map(r => ({
+      <div className={card}><div className="overflow-x-auto"><Table headers={['Student', 'Mark', 'Percentage', 'Status', 'Answers']} empty="No submissions for this exam yet." rows={results.map(r => ({
         id: r.id,
         cells: [<strong className="text-ink">{personName(data.students.find(s => s.id === r.student)) || 'Unknown student'}</strong>,
-          `${r.score} / ${exam.total}`, scorePct(r.score, exam.total), min == null ? '—' : <StatusBadge value={r.score * max} min={min} />],
+          `${r.score} / ${exam.total}`, scorePct(r.score, exam.total), min == null ? '—' : <StatusBadge value={r.score * max} min={min} />,
+          <Button kind="ghost" onClick={() => { window.location.hash += `-${r.student}` }}>View answers</Button>],
       }))} /></div></div>
     </div>
   </>

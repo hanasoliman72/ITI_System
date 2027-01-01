@@ -1,7 +1,7 @@
 import { type Role } from './types'
 
 export const nav: Record<Role, [string, string][]> = {
-  Student: [['Dashboard', 'dashboard'], ['My Courses', 'book'], ['Available Exams', 'file'], ['My Results', 'chart']],
+  Student: [['Dashboard', 'dashboard'], ['Grades', 'book'], ['Available Exams', 'file'], ['My Results', 'chart']],
   Instructor: [['Dashboard', 'dashboard'], ['My Courses', 'book'], ['Topics', 'layers'], ['Question Bank', 'question'], ['Exams', 'file'], ['Student Grades', 'chart']],
   Admin: [['Dashboard', 'dashboard'], ['Students', 'users'], ['Instructors', 'user'], ['Departments & Branches', 'building'], ['Courses', 'book'], ['Instructor Assignments', 'link'], ['Student Course Enrollment', 'check'], ['Exam Insights', 'chart']],
 }

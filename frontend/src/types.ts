@@ -7,7 +7,7 @@ export type Gender = typeof genders[number]
 
 export type StudentDetails = { faculty?: string; phone?: string; address?: string; gender?: Gender; birthDate?: string }
 
-export type Person = StudentDetails & { id: string; firstName: string; lastName: string; title?: string; email: string; dept: string; branch: string; salary?: number; degree?: string; hireDate?: string }
+export type Person = StudentDetails & { id: string; firstName: string; lastName: string; title?: string; email: string; dept: string; branch: string; salary?: number; degree?: string; hireDate?: string ; gpa?: number }
 
 export type ProfileValues = StudentDetails & Pick<Person, 'firstName' | 'lastName' | 'email'>
 

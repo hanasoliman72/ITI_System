@@ -6,7 +6,7 @@ import { saveRecord, deleteRecord, type Collection } from '../../api/records'
 import { Icon } from '../../components/icons'
 import { control, card, Button, Badge, Field, Select, Modal, Table } from '../../components/ui'
 import { type Role, genders, personName, type Question, type Data, displayDate, validPassword } from '../../types'
-import { useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 
 export type Option = { value: string; label: string }
 
@@ -108,7 +108,7 @@ export function Management({ kind, data, reload, role, scope, courseFilter = '',
     ['Department', deptCell], ['Branch', branchCell],
   ]
   const cols: Record<Collection, [string, (r: Row) => ReactNode][]> = {
-    students: personColumns,
+    students: [...personColumns, ['GPA', r => typeof r.gpa === 'number' ? r.gpa.toFixed(2) : '—']],
     instructors: [...personColumns, ['Salary', r => typeof r.salary === 'number' ? salaryFormat.format(r.salary) : '—'], ['Hire date', r => r.hireDate ? displayDate(get(r, 'hireDate')) : '—']],
     departments: [['Department', r => bold(get(r, 'name'))], ['Branches', r => data.pairs.filter(p => p.dept === r.id).length]],
     branches: [['Branch', r => bold(get(r, 'name'))], ['Departments', r => data.pairs.filter(p => p.branch === r.id).length]],

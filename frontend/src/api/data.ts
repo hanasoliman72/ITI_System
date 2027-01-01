@@ -6,7 +6,7 @@ const day = (v?: string | null) => v?.slice(0, 10) ?? ''
 const person = (p: any, id: number): Person => ({
   id: String(id), firstName: p.fname, lastName: p.lname, email: p.email, dept: String(p.deptID), branch: String(p.branchID),
   gender: p.gender, phone: p.phone ?? '', address: p.address ?? '', faculty: p.faculty ?? '', degree: p.degree ?? '',
-  birthDate: day(p.birthDate), hireDate: day(p.hireDate), salary: p.salary,
+  birthDate: day(p.birthDate), hireDate: day(p.hireDate), salary: p.salary, gpa: p.gpa,
 })
 
 export async function loadData(role: Role): Promise<Data> {
