@@ -3,8 +3,8 @@ import { api, message } from '../../api/client'
 import { Button, Field, Modal, Select, control } from '../../components/ui'
 import type { Data, Question } from '../../types'
 
-export function ExamBuilder({ data, scope, onClose, onSaved }: { data: Data; scope: string[]; onClose: () => void; onSaved: () => Promise<void> }) {
-  const [v, setV] = useState({ course: '', date: '', duration: '30', mcq: '1', tf: '1' })
+export function ExamBuilder({ data, scope, course, studentIds, onClose, onSaved }: { data: Data; scope: string[]; course?: string; studentIds?: string[]; onClose: () => void; onSaved: () => Promise<void> }) {
+  const [v, setV] = useState({ course: course ?? '', date: '', duration: '30', mcq: '1', tf: '1' })
   const [draft, setDraft] = useState<{ id: number; questions: Question[] } | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -20,8 +20,13 @@ export function ExamBuilder({ data, scope, onClose, onSaved }: { data: Data; sco
     if (+v.mcq + +v.tf === 0) return setError('Choose at least one question.')
     if (new Date(v.date).getTime() <= Date.now()) return setError('Choose a future date and time.')
     run(async () => {
-      const course = data.courses.find(c => c.id === v.course)!.name
-      const exam = await api<{ examId: number; questionIds: number[] }>('exams', 'POST', { course, numOfTF: +v.tf, numOfMCQ: +v.mcq, examDate: new Date(v.date).toISOString(), duration: +v.duration })
+      const courseTitle = data.courses.find(c => c.id === v.course)!.name
+      const exam = await api<{ examId: number; questionIds: number[] }>('exams', 'POST', 
+     {
+        course: courseTitle, numOfTF: +v.tf, numOfMCQ: +v.mcq,
+        examDate: new Date(v.date).toISOString(), duration: +v.duration,
+        studentIds, // لو undefined يبقى امتحان عادي للكل
+      })
       setDraft({ id: exam.examId, questions: pool.filter(q => exam.questionIds.includes(+q.id)) })
     })
   }

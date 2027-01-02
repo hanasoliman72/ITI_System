@@ -102,11 +102,39 @@ export function Management({ kind, data, reload, role, scope, courseFilter = '',
   const deptCell = (r: Row) => name('departments', departmentOf(r))
   const branchCell = (r: Row) => name('branches', branchOf(r))
   const courseCell = (r: Row) => bold(name('courses', get(r, 'course')))
+  const statusCell = (r: Row) => {
+  const c = data.courses.find(c => c.id === r.course)
+  if (!c?.maxDegree || c.minDegree == null) return '—'
+  if (r.grade) return <StatusBadge value={Number(r.grade)} min={c.minDegree} />
+  // مفيش Grade: ناخد نتيجة آخر امتحان للطالب في المادة
+  const last = data.results
+    .filter(x => x.student === r.student)
+    .map(x => ({ score: x.score, exam: data.exams.find(e => e.id === x.exam) }))
+    .filter(x => x.exam?.course === r.course)
+    .sort((a, b) => new Date(b.exam!.date).getTime() - new Date(a.exam!.date).getTime())[0]
+  if (!last) return '—'
+  return <StatusBadge value={last.score * c.maxDegree} min={c.minDegree * last.exam!.total} />
+}
+const shown = grades ? visible.filter(r => statusCell(r) !== '—') : visible
   const personColumns: [string, (r: Row) => ReactNode][] = [
     ['First name', r => bold(get(r, 'firstName'))], ['Last name', r => bold(get(r, 'lastName') || '—')],
     ['Email', r => <span className="wrap-anywhere">{get(r, 'email')}</span>], ['Gender', r => get(r, 'gender') || '—'],
     ['Department', deptCell], ['Branch', branchCell],
   ]
+  const resultRows = data.results.flatMap(x => {
+  const exam = data.exams.find(e => e.id === x.exam)
+  const c = data.courses.find(c => c.id === exam?.course)
+  if (!exam || !c?.maxDegree || c.minDegree == null) return []
+  if (role !== 'Admin' && !scope.includes(exam.course)) return []
+  if (filters.course && filters.course !== exam.course) return []
+  const student = data.students.find(s => s.id === x.student)
+  if (filters.dept && filters.dept !== student?.dept) return []
+  if (filters.branch && filters.branch !== student?.branch) return []
+  const studentName = name('students', x.student)
+  if (!`${studentName} ${c.name}`.toLowerCase().includes(query.trim().toLowerCase())) return []
+  return [{ id: x.id, cells: [studentName, c.name, exam.name, `${x.score} / ${exam.total}`,
+    <StatusBadge value={x.score * c.maxDegree} min={c.minDegree * exam.total} />] }]
+})
   const cols: Record<Collection, [string, (r: Row) => ReactNode][]> = {
     students: [...personColumns, ['GPA', r => typeof r.gpa === 'number' ? r.gpa.toFixed(2) : '—']],
     instructors: [...personColumns, ['Salary', r => typeof r.salary === 'number' ? salaryFormat.format(r.salary) : '—'], ['Hire date', r => r.hireDate ? displayDate(get(r, 'hireDate')) : '—']],
@@ -118,7 +146,7 @@ export function Management({ kind, data, reload, role, scope, courseFilter = '',
     questions: [['Question', r => bold(get(r, 'text'))], ['Course', courseCell], ['Type', r => <Badge tone="blue">{get(r, 'type')}</Badge>], ['Correct answer', r => (r as Question).options[(r as Question).correct]]],
     exams: [['Exam', r => bold(get(r, 'name'))], ['Course', courseCell], ['Date', r => displayDate(get(r, 'date'))], ['Duration', r => `${r.duration} min`], ['Total mark', r => get(r, 'total')], ['Questions', r => get(r, 'questionCount')]],
     enrollments: [['Student', r => bold(name('students', get(r, 'student')))], ['Course', courseCell], ...(grades ? [] : [['Department', deptCell], ['Branch', branchCell]] as [string, (r: Row) => ReactNode][]), ['Grade', r => r.grade ? <Badge tone="green">{get(r, 'grade')}</Badge> : 'Not graded'],
-      ['Status', r => r.grade ? <StatusBadge value={Number(r.grade)} min={data.courses.find(c => c.id === r.course)?.minDegree} /> : '—']],
+         ['Status', statusCell]],
     assignments: [['Instructor', r => bold(name('instructors', get(r, 'instructor')))], ['Course', courseCell], ['Department', deptCell], ['Branch', branchCell]],
   }
   function open(row: Row) {
@@ -169,8 +197,10 @@ export function Management({ kind, data, reload, role, scope, courseFilter = '',
         {filterFields.map(f => <div key={f.key} className="min-w-36 flex-1 sm:flex-none"><Select items={f.options ?? []} aria-label={`Filter by ${f.label.toLowerCase()}`} placeholder={`All ${f.label.toLowerCase()}${f.key === 'branch' ? 'es' : 's'}`} value={filters[f.key] ?? ''} onChange={e => setFilters({ ...filters, [f.key]: e.target.value })} /></div>)}
         {!grades && <Button kind="primary" className="sm:ml-auto" onClick={() => kind === 'exams' ? setBuilder(true) : open({ id: '' })}><Icon name="plus" size={17} />{kind === 'exams' ? 'Create exam' : `Add ${labels[kind]}`}</Button>}
       </div>
-      <div className="overflow-x-auto"><Table headers={[...cols[kind].map(([h]) => h), ...(grades ? [] : ['Actions'])]} rows={visible.map(r => ({ id: r.id, cells: [...cols[kind].map(([, cell]) => cell(r)), ...(grades ? [] : [actions(r)])] }))} /></div>
-      <p className="border-t border-line px-5 py-3 text-muted">{visible.length} of {records.length} records</p>
+           <div className="overflow-x-auto">{grades
+        ? <Table headers={['Student', 'Course', 'Exam', 'Mark', 'Status']} empty="No results yet." rows={resultRows} />
+        : <Table headers={[...cols[kind].map(([h]) => h), 'Actions']} rows={shown.map(r => ({ id: r.id, cells: [...cols[kind].map(([, cell]) => cell(r)), actions(r)] }))} />}</div>
+      <p className="border-t border-line px-5 py-3 text-muted">{grades ? `${resultRows.length} results` : `${shown.length} of ${records.length} records`}</p>
     </div>
     {edit && <Modal title={grades ? 'Edit student grade' : `${edit.id ? 'Edit' : 'Add'} ${labels[kind]}`} onClose={() => { if (!saving) setEdit(null) }}>
       <form onSubmit={save} className="grid gap-4">
