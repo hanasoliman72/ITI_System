@@ -8,7 +8,7 @@ import { StatusBadge } from '../student/StatusBadge'
 import { courseName, scorePct } from '../shared/academics'
 import { personName, type Data } from '../../types'
 
-export function ExamResults({ data, examId, back, onSaved }: { data: Data; examId: string; back: () => void; onSaved: () => Promise<void> }) {
+export function ExamResults({ data, examId, back, onSaved }: { data: Data; examId: string; back: () => void; onSaved?: () => Promise<void> }) {
   const [retake, setRetake] = useState(false)
   const [id, studentId] = examId.split('-')
   if (studentId) return <StudentAnswers examId={id} studentId={studentId} />
@@ -30,7 +30,7 @@ export function ExamResults({ data, examId, back, onSaved }: { data: Data; examI
     { title: 'Passed', value: passed ?? '—', icon: 'check', note: passed == null ? 'No minimum degree' : `${results.length - passed} failed` },
   ]
 
-    return <>
+  return <>
     <div className="flex items-center justify-between gap-3">
       {backButton}
       {failedIds.length > 0 && (
@@ -44,7 +44,7 @@ export function ExamResults({ data, examId, back, onSaved }: { data: Data; examI
     <div className="grid gap-5">
       <Stats items={items} />
       {retake && <ExamBuilder data={data} scope={[exam.course]} course={exam.course} studentIds={failedIds}
-        onClose={() => setRetake(false)} onSaved={onSaved} />}
+        onClose={() => setRetake(false)} onSaved={onSaved ?? (async () => window.location.reload())} />}
       <div className={card}><div className="overflow-x-auto"><Table headers={['Student', 'Mark', 'Percentage', 'Status', 'Answers']} empty="No submissions for this exam yet." rows={results.map(r => ({
         id: r.id,
         cells: [<strong className="text-ink">{personName(data.students.find(s => s.id === r.student)) || 'Unknown student'}</strong>,
